@@ -27,6 +27,7 @@ A Linux desktop app (GTK 4 + libadwaita) that reads **every UEFI BIOS setup opti
 - **Any manufacturer**: the BIOS file can be a vendor zip/exe, an ASUS `.CAP` capsule, a `.ROM`/`.BIN` image, an extracted folder, or a direct flash read with `flashrom`. MSI boards also get an automatic download of the installed version. For other brands, the app opens a search for the vendor's support page.
 - **CPU-aware**: AMD BIOSes contain menus for several CPU families (Raphael, Phoenix, Strix…). The app detects your CPU and hides the menus that don't apply to it.
 - **Multilingual**: Italian and English. The app follows the system language and can be switched from the menu. Adding a language only takes a JSON file.
+- **Built-in guide**: about fifty key settings (virtualization, Above 4G/Re-Size BAR, CSM/Secure Boot/TPM, EXPO/XMP, Memory Context Restore, FCLK/UCLK, SoC/VDDIO voltages, PBO, Curve Optimizer, C-states, ASPM, ErP…) come with a plain-language explanation. Each one also shows the risk level, recommended values for general use, gaming, virtualization/Linux and power saving, a ✓ when your current value matches, and related options. Options are matched by name, so the guide also works on other vendors' BIOSes (434 options covered on the test board).
 - Command-line interface and static **HTML report** export.
 
 Tested on an MSI MAG X670E TOMAHAWK WIFI (AMI Aptio BIOS 1.L1) with a Ryzen 9 9900X. The app found **5,502 options**, 4,542 of them with a value it could read.
@@ -125,6 +126,7 @@ On first launch, give the app the BIOS that is installed on your machine. Use on
 
 ```bash
 ./bios-inspector --cli --info                     # hardware, vendor, CPU menu variant
+./bios-inspector --cli --explain EXPO             # built-in guide for an option
 ./bios-inspector --cli --bios ~/Downloads/7E12v1L2.zip
 ./bios-inspector --cli --download                 # MSI: installed version
 ./bios-inspector --cli --flash                    # flashrom (sudo)
@@ -173,6 +175,7 @@ bios-inspector/
 │   ├── privileged.py       root access through polkit/pkexec (or sudo)
 │   ├── model.py            joins IFR and current values
 │   ├── snapshot.py         snapshots and comparison
+│   ├── knowledge.py, guides/  built-in option guide (it/en)
 │   ├── system.py           DMI, CPU, AMD menu variant
 │   ├── vendors.py          vendor detection, download, support pages
 │   ├── report.py           HTML export

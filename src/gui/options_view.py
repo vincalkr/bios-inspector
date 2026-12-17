@@ -2,6 +2,8 @@
 from gi.repository import Adw, Gtk, Gio, GObject, Pango
 
 from model import label
+import knowledge
+from gui import guide
 from i18n import _
 
 
@@ -18,7 +20,9 @@ class Row(GObject.Object):
             self.opts = ' · '.join(o[0] for o in d['opts'])
         self.loc = f"{d['var'] or '?'} @0x{d['off']:X}" + (f" [{d['size']}B]" if d['size'] > 1 else '')
         self.hidden = bool(d['conds'])
-        self.search = ' '.join(str(x) for x in (d['name'], d['help'], self.page, d['var'], self.cur)).lower()
+        self.guide = knowledge.lookup(d['name'])
+        gtxt = knowledge.text(self.guide)['summary'] if self.guide else ''   # solo il riassunto: la ricerca resta mirata
+        self.search = ' '.join(str(x) for x in (d['name'], d['help'], self.page, d['var'], self.cur, gtxt)).lower()
 
 
 def make_column(title, getter, css=None, expand=False, width=-1):
@@ -55,7 +59,7 @@ class OptionsView(Gtk.Paned):
                                        autoselect=False, can_unselect=True)
         self.sel.connect('notify::selected-item', self._on_select)
         self.cv.set_model(self.sel)
-        self.cv.append_column(make_column(_('Opzione'), lambda r: r.d['name'], expand=True, width=360))
+        self.cv.append_column(make_column(_('Opzione'), lambda r: ('💡 ' if r.guide else '') + r.d['name'].strip(), expand=True, width=360))
         self.cv.append_column(make_column(
             _('Valore attuale'), lambda r: r.cur if r.cur is not None else (_('n/d') if r.d['present'] else _('variabile assente')),
             css=lambda r: ['changed'] if r.d['changed'] else (['dim'] if r.cur is None else []), width=170))
@@ -72,10 +76,11 @@ class OptionsView(Gtk.Paned):
         self.t_chg = Gtk.ToggleButton(label=_('Modificate'))
         self.t_hid = Gtk.ToggleButton(label=_('Condizionali'))
         self.t_val = Gtk.ToggleButton(label=_('Con valore'), active=True)
+        self.t_gd = Gtk.ToggleButton(label=_('Con guida'), tooltip_text=_('Solo le opzioni spiegate nella guida integrata'))
         self.t_oth = Gtk.ToggleButton(label=_('Solo questa CPU'), active=True,
                                       tooltip_text=_('Nasconde i menu AMD pensati per altre famiglie di CPU'))
         box = Gtk.Box(css_classes=['linked'])
-        for t in (self.t_chg, self.t_hid, self.t_val, self.t_oth):
+        for t in (self.t_chg, self.t_gd, self.t_hid, self.t_val, self.t_oth):
             t.connect('toggled', lambda *_: self.refilter()); box.append(t)
         self.count = Gtk.Label(css_classes=['dim-label', 'numeric'])
         fbar = Gtk.Box(spacing=8, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
@@ -94,11 +99,12 @@ class OptionsView(Gtk.Paned):
         self.d_info = Gtk.Label(xalign=0, wrap=True, selectable=True, css_classes=['mono'])
         dbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=16, margin_end=16,
                        margin_top=12, margin_bottom=12)
-        for w in (head, self.d_path, self.d_help, self.d_opts, self.d_info): dbox.append(w)
-        self.detail = Gtk.ScrolledWindow(child=dbox, min_content_height=170, visible=False)
+        self.d_guide = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        for w in (head, self.d_path, self.d_help, self.d_guide, self.d_opts, self.d_info): dbox.append(w)
+        self.detail = Gtk.ScrolledWindow(child=dbox, min_content_height=280, visible=False)
 
         paned = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL, start_child=Gtk.ScrolledWindow(child=self.cv, vexpand=True),
-                          end_child=self.detail, resize_end_child=False, shrink_end_child=False, position=560)
+                          end_child=self.detail, resize_end_child=False, shrink_end_child=False, position=480)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         content.append(fbar); content.append(Gtk.Separator()); content.append(paned)
 
@@ -137,6 +143,7 @@ class OptionsView(Gtk.Paned):
         if self.module and r.d['module'] != self.module: return False
         if self.t_chg.get_active() and not r.d['changed']: return False
         if self.t_hid.get_active() and not r.hidden: return False
+        if self.t_gd.get_active() and not r.guide: return False
         if self.t_val.get_active() and r.cur is None: return False
         if self.t_oth.get_active() and r.d['other'] and not self.module: return False
         q = self.search.get_text().strip().lower()
@@ -159,6 +166,9 @@ class OptionsView(Gtk.Paned):
         self.d_path.set_text(' › '.join(n for n, _ in self.menu.path(ref)) if ref else '')
         self.d_goto.set_sensitive(ref is not None)
         self.d_help.set_text('' if d['help'] == 'No help string' else d['help'])
+        while (c := self.d_guide.get_first_child()): self.d_guide.remove(c)
+        g = guide.build(d, r.cur)
+        if g: self.d_guide.append(g)
         while (c := self.d_opts.get_first_child()): self.d_opts.remove(c)
         if d['kind'] != 'Numeric':
             for name, val in d['opts']:

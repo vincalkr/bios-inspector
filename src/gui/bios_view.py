@@ -3,6 +3,8 @@ con il valore attuale accanto a ogni opzione e il pannello di aiuto a destra."""
 from gi.repository import Adw, Gtk, GLib, Pango
 
 from model import label
+from gui import guide
+import knowledge
 from i18n import _
 
 ORPHANS = ('__orphans__', 0)   # pagina virtuale "Altri menu"
@@ -48,7 +50,8 @@ class BiosView(Gtk.Box):
         self.h_opts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         self.h_loc = Gtk.Label(xalign=0, wrap=True, selectable=True, css_classes=['loc'])
         hbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        for w in (self.h_title, self.h_help, self.h_opts, self.h_loc): hbox.append(w)
+        self.h_guide = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        for w in (self.h_title, self.h_help, self.h_guide, self.h_opts, self.h_loc): hbox.append(w)
         help_sc = Gtk.ScrolledWindow(child=hbox, css_classes=['bios-help'], hscrollbar_policy=Gtk.PolicyType.NEVER)
         help_sc.set_size_request(340, -1)
 
@@ -234,6 +237,8 @@ class BiosView(Gtk.Box):
             prompt.set_text(it['name'])
             cur = label(it, it['value'])
             value.set_text(f'[{cur}]' if cur is not None else _('[n/d]'))
+            if knowledge.lookup(it['name']):
+                box.append(Gtk.Label(label='💡', tooltip_text=_('Spiegata nella guida (pannello a destra)')))
             if it.get('changed'): value.add_css_class('changed')
             if cur is None: value.add_css_class('bios-gray')
             box.append(value)
@@ -255,6 +260,10 @@ class BiosView(Gtk.Box):
 
     def _help(self, e, target=None):
         while (c := self.h_opts.get_first_child()): self.h_opts.remove(c)
+        while (c := self.h_guide.get_first_child()): self.h_guide.remove(c)
+        if e and e['type'] == 'q':
+            g = guide.build(e['item'], label(e['item'], e['item']['value']), dark=True)
+            if g: self.h_guide.append(g)
         if not e:
             for w in (self.h_title, self.h_help, self.h_loc): w.set_text('')
             return

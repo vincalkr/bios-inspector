@@ -27,6 +27,7 @@ App desktop per Linux (GTK 4 + libadwaita) che legge **tutte le opzioni del setu
 - **Qualunque produttore**: il file del BIOS può essere uno zip/exe del produttore, una capsula ASUS `.CAP`, un'immagine `.ROM`/`.BIN`, una cartella estratta oppure una lettura diretta della flash con `flashrom`. Per le schede MSI c'è anche il download automatico della versione installata. Per gli altri marchi l'app apre una ricerca della pagina di supporto del produttore.
 - **Riconosce la CPU**: i BIOS AMD contengono i menu per più famiglie di CPU (Raphael, Phoenix, Strix…). L'app riconosce il tuo processore e nasconde i menu che non lo riguardano.
 - **Multilingua**: italiano e inglese. L'app segue la lingua di sistema e la puoi cambiare dal menu. Per aggiungere una lingua basta un file JSON.
+- **Guida integrata**: una cinquantina di impostazioni chiave (virtualizzazione, Above 4G/Re-Size BAR, CSM/Secure Boot/TPM, EXPO/XMP, Memory Context Restore, FCLK/UCLK, tensioni SoC/VDDIO, PBO, Curve Optimizer, C-state, ASPM, ErP…) hanno una spiegazione in parole semplici. Per ognuna la guida indica anche il livello di rischio, i valori consigliati per uso generale, gaming, virtualizzazione/Linux e risparmio energetico, una ✓ se il tuo valore attuale corrisponde, e le opzioni collegate. Le opzioni sono riconosciute per nome, quindi la guida funziona anche con BIOS di altri produttori (434 opzioni coperte sulla scheda di prova).
 - Riga di comando ed export di un **report HTML** statico.
 
 Provato su una MSI MAG X670E TOMAHAWK WIFI (BIOS AMI Aptio 1.L1) con un Ryzen 9 9900X. L'app ha trovato **5.502 opzioni**, di cui 4.542 con un valore leggibile.
@@ -125,6 +126,7 @@ Al primo avvio devi dare all'app il BIOS installato sulla tua macchina. Usa uno 
 
 ```bash
 ./bios-inspector --cli --info                     # hardware, produttore, variante dei menu CPU
+./bios-inspector --cli --explain EXPO             # guida integrata per un'opzione
 ./bios-inspector --cli --bios ~/Scaricati/7E12v1L2.zip
 ./bios-inspector --cli --download                 # MSI: scarica la versione installata
 ./bios-inspector --cli --flash                    # legge la flash con flashrom (sudo)
@@ -173,6 +175,7 @@ bios-inspector/
 │   ├── privileged.py       accesso come root tramite polkit/pkexec (o sudo)
 │   ├── model.py            unisce IFR e valori attuali
 │   ├── snapshot.py         istantanee e confronto
+│   ├── knowledge.py, guides/  guida integrata alle opzioni (it/en)
 │   ├── system.py           DMI, CPU, variante dei menu AMD
 │   ├── vendors.py          riconoscimento del produttore, download, pagine di supporto
 │   ├── report.py           export HTML

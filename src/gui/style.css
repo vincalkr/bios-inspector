@@ -42,3 +42,26 @@
 /* ---- istantanee ---- */
 .diff-before { color: @error_color; font-family: monospace; }
 .diff-after { color: @success_color; font-family: monospace; }
+
+/* ---- guida alle opzioni ---- */
+.guide { padding: 10px 12px; border-radius: 10px; background-color: alpha(@accent_bg_color, 0.08); border: 1px solid alpha(@accent_bg_color, 0.25); }
+.guide-dark { background-color: #16305a; border-color: #2f5fa8; }
+.guide-dark label { color: #d5deee; }
+.guide-title { font-weight: bold; }
+.guide-tag { font-size: smaller; padding: 1px 8px; border-radius: 10px; background-color: alpha(currentColor, 0.12); }
+.guide-risk-low { color: #3ccf7a; }
+.guide-risk-medium { color: #f0b429; }
+.guide-risk-high { color: #ff6b5a; }
+.guide-dark .guide-risk-low { color: #6fe3a0; }
+.guide-dark .guide-risk-medium { color: #ffd27a; }
+.guide-dark .guide-risk-high { color: #ff8f80; }
+.guide-summary { font-weight: bold; }
+.guide-tip { font-size: smaller; }
+.guide-subtitle { font-weight: bold; margin-top: 4px; }
+.guide-use { opacity: 0.75; }
+.guide-val { font-family: monospace; }
+.guide-ok { color: #3ccf7a; font-weight: bold; }
+.guide-dark .guide-ok { color: #6fe3a0; }
+.guide-warn { color: #f0b429; font-size: smaller; }
+.guide-dark .guide-warn { color: #ffd27a; }
+.guide-related, .guide-note { font-size: smaller; opacity: 0.7; }

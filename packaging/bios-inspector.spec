@@ -9,6 +9,7 @@ datas = [
     (os.path.join(SRC, 'gui', 'style.css'), 'gui'),
     (os.path.join(SRC, 'locales'), 'locales'),
     (os.path.join(SRC, 'templates'), 'templates'),
+    (os.path.join(SRC, 'guides'), 'guides'),
     (os.path.join(SRC, 'icons'), 'icons'),
     (TOOLS, 'tools'),
 ]
@@ -17,7 +18,7 @@ a = Analysis(
     [os.path.join(SRC, 'main.py')],
     pathex=[SRC],
     datas=datas,
-    hiddenimports=['cli', 'gui.app', 'gui.window', 'gui.bios_view', 'gui.options_view', 'gui.snapshots_view'],
+    hiddenimports=['cli', 'gui.app', 'gui.window', 'gui.bios_view', 'gui.options_view', 'gui.snapshots_view', 'gui.guide', 'knowledge'],
     hooksconfig={
         'gi': {
             'module-versions': {'Gtk': '4.0', 'Gdk': '4.0', 'GdkPixbuf': '2.0'},

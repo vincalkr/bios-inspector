@@ -1,0 +1,1380 @@
+[
+ {
+  "id": "svm",
+  "match": [
+   "^SVM (Mode|Enable)$",
+   "^Intel(\\(R\\))? Virtualization Technology$",
+   "^VT-x$",
+   "^CPU Virtualization$",
+   "^Virtualization( Technology)?$"
+  ],
+  "category": "virt",
+  "risk": "low",
+  "it": {
+   "summary": "Abilita la virtualizzazione hardware della CPU (AMD-V / Intel VT-x).",
+   "details": "Serve per eseguire macchine virtuali con buone prestazioni: KVM/QEMU, VirtualBox, VMware, Hyper-V, WSL2, Windows Sandbox, Docker Desktop e gli emulatori Android. Non rallenta il sistema quando non è in uso. Su alcune schede è disattivata di fabbrica.",
+   "tips": [
+    "Su Linux verifica con: grep -c svm /proc/cpuinfo (AMD) o vmx (Intel).",
+    "Windows: necessaria anche per la sicurezza basata su virtualizzazione (VBS/HVCI)."
+   ]
+  },
+  "en": {
+   "summary": "Enables CPU hardware virtualization (AMD-V / Intel VT-x).",
+   "details": "Required to run virtual machines efficiently: KVM/QEMU, VirtualBox, VMware, Hyper-V, WSL2, Windows Sandbox, Docker Desktop and Android emulators. It does not slow the system down when unused. Some boards ship with it disabled.",
+   "tips": [
+    "On Linux check with: grep -c svm /proc/cpuinfo (AMD) or vmx (Intel).",
+    "Windows: also needed for virtualization-based security (VBS/HVCI)."
+   ]
+  },
+  "recommend": {
+   "general": "Enabled",
+   "gaming": "Enabled",
+   "virt": "Enabled",
+   "efficiency": "Enabled"
+  },
+  "related": [
+   "iommu",
+   "sev"
+  ]
+ },
+ {
+  "id": "iommu",
+  "match": [
+   "^IOMMU$",
+   "^(Intel )?VT-d$",
+   "^AMD-Vi$"
+  ],
+  "category": "virt",
+  "risk": "low",
+  "it": {
+   "summary": "Unità che isola e rimappa gli accessi DMA delle periferiche (AMD-Vi / Intel VT-d).",
+   "details": "Necessaria per il passthrough di schede (GPU, controller) a una macchina virtuale e migliora la sicurezza contro attacchi DMA (Thunderbolt/USB4). Su Linux attivala anche nel kernel se serve (amd_iommu / intel_iommu, iommu=pt). 'Auto' su AMD di solito la lascia attiva.",
+   "tips": [
+    "Passthrough GPU: Enabled + controlla i gruppi IOMMU in /sys/kernel/iommu_groups.",
+    "Se causa problemi con vecchie periferiche, prova iommu=pt nel kernel prima di disattivarla."
+   ]
+  },
+  "en": {
+   "summary": "Unit that isolates and remaps device DMA (AMD-Vi / Intel VT-d).",
+   "details": "Needed to pass devices (GPU, controllers) through to a virtual machine, and it protects against DMA attacks (Thunderbolt/USB4). On Linux the kernel options amd_iommu / intel_iommu, iommu=pt may also matter. On AMD 'Auto' usually keeps it on.",
+   "tips": [
+    "GPU passthrough: Enabled, then check IOMMU groups in /sys/kernel/iommu_groups.",
+    "If old devices misbehave, try iommu=pt on the kernel command line before disabling it."
+   ]
+  },
+  "recommend": {
+   "general": "Auto",
+   "gaming": "Auto",
+   "virt": "Enabled",
+   "efficiency": "Auto"
+  },
+  "related": [
+   "svm",
+   "above4g"
+  ]
+ },
+ {
+  "id": "sev",
+  "match": [
+   "^SEV Control$",
+   "^SEV-ES ASID Space Limit$",
+   "^SEV(-SNP)?( Support)?$"
+  ],
+  "category": "security",
+  "risk": "low",
+  "it": {
+   "summary": "Secure Encrypted Virtualization: cifra la memoria delle macchine virtuali.",
+   "details": "Funzione pensata per server e cloud: ogni VM ha la memoria cifrata con una chiave propria. Su un PC desktop non dà vantaggi pratici; lasciala su Auto.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Secure Encrypted Virtualization: encrypts virtual machine memory.",
+   "details": "Meant for servers and cloud: each VM's memory is encrypted with its own key. On a desktop it has no practical benefit; leave it on Auto.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "tsme",
+   "svm"
+  ]
+ },
+ {
+  "id": "tsme",
+  "match": [
+   "^TSME$",
+   "^Transparent SME$"
+  ],
+  "category": "security",
+  "risk": "low",
+  "it": {
+   "summary": "Transparent Secure Memory Encryption: cifra tutta la RAM con una chiave generata a ogni avvio.",
+   "details": "Protegge da attacchi fisici alla memoria (cold boot). Costa pochissimo in prestazioni (qualche % in latenza memoria). Utile su portatili o PC in luoghi non fidati; su un desktop domestico è opzionale.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Transparent Secure Memory Encryption: encrypts all RAM with a key generated at every boot.",
+   "details": "Protects against physical memory attacks (cold boot). The performance cost is small (a few % memory latency). Useful on laptops or machines in untrusted places; optional on a home desktop.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto",
+   "gaming": "Disabled"
+  },
+  "related": [
+   "sev"
+  ]
+ },
+ {
+  "id": "above4g",
+  "match": [
+   "^Above 4G",
+   "^Above 4GB? Decoding",
+   "^Above 4GB MMIO"
+  ],
+  "category": "pcie",
+  "risk": "low",
+  "it": {
+   "summary": "Permette alle periferiche PCIe di usare indirizzi di memoria oltre i 4 GB.",
+   "details": "Necessaria per Re-Size BAR e per sistemi con molte GPU o schede con tanta memoria. Su sistemi UEFI moderni (senza CSM) va lasciata attiva. Il nome 'Crypto Currency mining' di MSI si riferisce proprio a questo.",
+   "tips": [
+    "Richiede l'avvio in modalità UEFI (CSM disattivato)."
+   ]
+  },
+  "en": {
+   "summary": "Lets PCIe devices use memory addresses above 4 GB.",
+   "details": "Required for Re-Size BAR and for systems with many GPUs or devices with large memory. On modern UEFI systems (no CSM) keep it enabled. MSI's 'Crypto Currency mining' label refers to this.",
+   "tips": [
+    "Requires UEFI boot (CSM disabled)."
+   ]
+  },
+  "recommend": {
+   "general": "Enabled",
+   "gaming": "Enabled",
+   "virt": "Enabled"
+  },
+  "related": [
+   "rebar",
+   "csm"
+  ]
+ },
+ {
+  "id": "rebar",
+  "match": [
+   "^Re-?Size BAR",
+   "^Resizable BAR",
+   "^Smart Access Memory"
+  ],
+  "category": "pcie",
+  "risk": "low",
+  "it": {
+   "summary": "Re-Size BAR / Smart Access Memory: la CPU può accedere a tutta la memoria della GPU in una volta.",
+   "details": "Migliora le prestazioni in molti giochi (spesso 0–10%) con GPU recenti (AMD RX 6000+, NVIDIA RTX 30+, Intel Arc, per cui è quasi obbligatoria). Richiede Above 4G Decoding attivo e CSM disattivato.",
+   "tips": [
+    "Verifica: GPU-Z (Windows) o lspci -vv | grep -i 'resizable' (Linux)."
+   ]
+  },
+  "en": {
+   "summary": "Re-Size BAR / Smart Access Memory: the CPU can access the whole GPU memory at once.",
+   "details": "Improves performance in many games (often 0–10%) with recent GPUs (AMD RX 6000+, NVIDIA RTX 30+, Intel Arc, where it is almost mandatory). Requires Above 4G Decoding enabled and CSM disabled.",
+   "tips": [
+    "Check: GPU-Z (Windows) or lspci -vv | grep -i resizable (Linux)."
+   ]
+  },
+  "recommend": {
+   "general": "Enabled",
+   "gaming": "Enabled"
+  },
+  "related": [
+   "above4g",
+   "csm"
+  ]
+ },
+ {
+  "id": "csm",
+  "match": [
+   "^CSM Support$",
+   "^BIOS CSM/UEFI Mode$",
+   "^Launch CSM$",
+   "^CSM$",
+   "^Boot Mode Select$"
+  ],
+  "category": "boot",
+  "risk": "medium",
+  "it": {
+   "summary": "Compatibility Support Module: emula il vecchio BIOS per avviare sistemi non UEFI.",
+   "details": "Serve solo per sistemi operativi o schede video molto vecchi. Con CSM attivo non funzionano Secure Boot, Re-Size BAR e (in Windows 11) i requisiti di avvio. Cambiarlo con un sistema già installato può renderlo non avviabile se era installato nell'altra modalità.",
+   "tips": [
+    "Controlla come è installato il sistema: su Linux esiste /sys/firmware/efi se l'avvio è UEFI."
+   ]
+  },
+  "en": {
+   "summary": "Compatibility Support Module: emulates the legacy BIOS to boot non-UEFI systems.",
+   "details": "Only needed for very old operating systems or graphics cards. With CSM on, Secure Boot, Re-Size BAR and Windows 11 boot requirements don't work. Changing it on an installed system can make it unbootable if it was installed in the other mode.",
+   "tips": [
+    "Check how the OS boots: on Linux /sys/firmware/efi exists when booted in UEFI mode."
+   ]
+  },
+  "recommend": {
+   "general": "Disabled / UEFI",
+   "gaming": "Disabled / UEFI"
+  },
+  "related": [
+   "secureboot",
+   "rebar"
+  ]
+ },
+ {
+  "id": "pcie_gen",
+  "match": [
+   "Gen Switch$",
+   "^M2_\\d Gen Mode$",
+   "^PCIe? ?(Link )?Speed",
+   "Gen Mode$",
+   "^PCIE Gen5 Preset$"
+  ],
+  "category": "pcie",
+  "risk": "low",
+  "it": {
+   "summary": "Velocità massima (generazione PCIe) di uno slot o di un M.2.",
+   "details": "'Auto' negozia la velocità più alta supportata. Forzare una generazione più bassa (es. Gen4 invece di Gen5) è utile se un dispositivo, un riser o un cavo dà errori, schermate nere o il disco sparisce. La differenza di prestazioni reale per GPU e SSD è spesso piccola.",
+   "tips": [
+    "Su Linux gli errori PCIe compaiono in dmesg come 'AER'."
+   ]
+  },
+  "en": {
+   "summary": "Maximum speed (PCIe generation) of a slot or M.2 socket.",
+   "details": "'Auto' negotiates the highest supported speed. Forcing a lower generation (e.g. Gen4 instead of Gen5) helps when a device, riser or cable causes errors, black screens or disappearing drives. The real-world performance difference is often small.",
+   "tips": [
+    "On Linux PCIe errors show in dmesg as 'AER'."
+   ]
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": []
+ },
+ {
+  "id": "aspm",
+  "match": [
+   "^ASPM",
+   "ASPM Mode Control",
+   "^Native ASPM$",
+   "^PCI Express Native Power Management"
+  ],
+  "category": "power",
+  "risk": "low",
+  "it": {
+   "summary": "Active State Power Management: risparmio energetico dei collegamenti PCIe.",
+   "details": "Riduce il consumo a riposo (anche di diversi watt) mettendo in basso consumo i collegamenti PCIe inattivi. In rari casi causa micro-scatti, disconnessioni di schede di rete/Wi-Fi o problemi con alcuni SSD. Se il sistema è stabile, attivarlo è un buon modo per consumare meno.",
+   "tips": [
+    "Linux: cat /sys/module/pcie_aspm/parameters/policy"
+   ]
+  },
+  "en": {
+   "summary": "Active State Power Management: power saving for PCIe links.",
+   "details": "Lowers idle power (sometimes several watts) by putting idle PCIe links in low-power states. Rarely it causes stutters, network/Wi-Fi dropouts or issues with some SSDs. If the system is stable, enabling it is an easy way to save power.",
+   "tips": [
+    "Linux: cat /sys/module/pcie_aspm/parameters/policy"
+   ]
+  },
+  "recommend": {
+   "general": "Auto",
+   "efficiency": "Enabled / L1",
+   "gaming": "Auto"
+  },
+  "related": [
+   "erp",
+   "cstate"
+  ]
+ },
+ {
+  "id": "primary_video",
+  "match": [
+   "^Primary Video Adaptor$",
+   "^Primary Display",
+   "^Initiate Graphic Adapter$",
+   "^Integrated Graphics"
+  ],
+  "category": "pcie",
+  "risk": "low",
+  "it": {
+   "summary": "Quale scheda video usare all'avvio: integrata (iGPU) o dedicata (PCIe).",
+   "details": "Con una GPU dedicata lascia PCIe/Auto. Mettere l'integrata come primaria serve per usare entrambe le uscite video o per riservare la GPU dedicata a una macchina virtuale (passthrough).",
+   "tips": []
+  },
+  "en": {
+   "summary": "Which graphics adapter to use at boot: integrated (iGPU) or discrete (PCIe).",
+   "details": "With a discrete GPU keep PCIe/Auto. Making the integrated GPU primary is useful to drive both outputs or to keep the discrete GPU free for VM passthrough.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto / PCIe",
+   "virt": "IGD"
+  },
+  "related": [
+   "iommu"
+  ]
+ },
+ {
+  "id": "expo",
+  "match": [
+   "^EXPO$",
+   "^A-?XMP$",
+   "^Extreme Memory Profile",
+   "^XMP",
+   "^D\\.?O\\.?C\\.?P",
+   "^Memory Profile$",
+   "^EXPO/XMP"
+  ],
+  "category": "memory",
+  "risk": "medium",
+  "it": {
+   "summary": "Profilo di overclock della RAM certificato dal produttore dei moduli (EXPO per AMD, XMP per Intel, DOCP su ASUS).",
+   "details": "Senza profilo la DDR5 lavora a una velocità base (es. 4800 MT/s). Attivando il profilo raggiunge la velocità di targa (es. 6000 MT/s) con i suoi timing e tensioni: è il modo più semplice per avere prestazioni migliori. Il primo avvio dopo l'attivazione può richiedere minuti (training della memoria): è normale.",
+   "tips": [
+    "Se il sistema non è stabile prova il profilo 2, oppure abbassa di uno step la frequenza.",
+    "Dopo un reset del BIOS il profilo torna disattivato: è una delle prime cose da reimpostare."
+   ]
+  },
+  "en": {
+   "summary": "RAM overclocking profile certified by the module maker (EXPO for AMD, XMP for Intel, DOCP on ASUS).",
+   "details": "Without a profile DDR5 runs at a base speed (e.g. 4800 MT/s). Enabling it reaches the rated speed (e.g. 6000 MT/s) with its timings and voltages: the simplest way to get better performance. The first boot after enabling it can take minutes (memory training): that's normal.",
+   "tips": [
+    "If unstable, try profile 2 or lower the frequency by one step.",
+    "After a BIOS reset the profile goes back to disabled: one of the first things to set again."
+   ]
+  },
+  "recommend": {
+   "general": "Profile 1",
+   "gaming": "Profile 1",
+   "efficiency": "Disabled"
+  },
+  "related": [
+   "mcr",
+   "fclk",
+   "uclk",
+   "soc_voltage",
+   "power_down",
+   "gear_down"
+  ]
+ },
+ {
+  "id": "mcr",
+  "match": [
+   "^Memory Context Restore$"
+  ],
+  "category": "memory",
+  "risk": "low",
+  "it": {
+   "summary": "Salta il training della memoria a ogni avvio riutilizzando i parametri salvati.",
+   "details": "Sulle piattaforme DDR5 (AM5) il training completo rende l'avvio lento (anche 30–60 s). Con MCR attivo l'avvio è molto più rapido. Con overclock della RAM spinti, alcuni sistemi diventano meno stabili: in quel caso disattivalo, oppure attiva anche Power Down Enable che migliora la compatibilità.",
+   "tips": [
+    "Se dopo l'attivazione compaiono errori di memoria, riportalo su Auto/Disabled."
+   ]
+  },
+  "en": {
+   "summary": "Skips memory training at every boot by reusing the saved parameters.",
+   "details": "On DDR5 platforms (AM5) full training makes booting slow (even 30–60 s). With MCR on, boot is much faster. With aggressive RAM overclocks some systems get less stable: then disable it, or also enable Power Down Enable which improves compatibility.",
+   "tips": [
+    "If memory errors appear after enabling it, set it back to Auto/Disabled."
+   ]
+  },
+  "recommend": {
+   "general": "Enabled",
+   "gaming": "Enabled"
+  },
+  "related": [
+   "power_down",
+   "expo",
+   "mcr_days"
+  ]
+ },
+ {
+  "id": "mcr_days",
+  "match": [
+   "^Memory Context Restore Valid Days$"
+  ],
+  "category": "memory",
+  "risk": "low",
+  "it": {
+   "summary": "Dopo quanti giorni forzare comunque un nuovo training completo della memoria.",
+   "details": "Valore di sicurezza per Memory Context Restore: periodicamente il BIOS rifà il training per adattarsi a variazioni (temperatura, invecchiamento). Il default va bene.",
+   "tips": []
+  },
+  "en": {
+   "summary": "After how many days a full memory training is forced anyway.",
+   "details": "Safety value for Memory Context Restore: periodically the BIOS retrains to adapt to changes (temperature, ageing). The default is fine.",
+   "tips": []
+  },
+  "recommend": {},
+  "related": [
+   "mcr"
+  ]
+ },
+ {
+  "id": "power_down",
+  "match": [
+   "^Power Down Enable$",
+   "^Power Down Mode$"
+  ],
+  "category": "memory",
+  "risk": "low",
+  "it": {
+   "summary": "Mette la RAM in basso consumo quando è inattiva.",
+   "details": "Riduce leggermente consumi e temperatura della memoria con una latenza appena maggiore. Su AM5 è spesso consigliato attivarlo insieme a Memory Context Restore per avvii rapidi e stabili.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Puts RAM in a low-power state when idle.",
+   "details": "Slightly lowers memory power and temperature at a tiny latency cost. On AM5 it is often recommended together with Memory Context Restore for fast, stable boots.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Enabled",
+   "gaming": "Auto",
+   "efficiency": "Enabled"
+  },
+  "related": [
+   "mcr"
+  ]
+ },
+ {
+  "id": "gear_down",
+  "match": [
+   "^Gear Down Mode$"
+  ],
+  "category": "memory",
+  "risk": "low",
+  "it": {
+   "summary": "Semplifica la temporizzazione dei comandi verso la RAM per maggiore stabilità.",
+   "details": "Con Gear Down attivo il controller tratta alcuni timing come pari: più stabilità alle alte frequenze, prestazioni quasi identiche. Utile se la RAM in EXPO non è del tutto stabile.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Simplifies RAM command timing for better stability.",
+   "details": "With Gear Down on, the controller rounds some timings to even values: more stability at high frequencies, almost identical performance. Useful when RAM on EXPO isn't fully stable.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "expo"
+  ]
+ },
+ {
+  "id": "fclk",
+  "match": [
+   "^FCLK Frequency$",
+   "^Infinity Fabric Frequency",
+   "^FCLK$"
+  ],
+  "category": "memory",
+  "risk": "medium",
+  "it": {
+   "summary": "Frequenza dell'Infinity Fabric, il collegamento interno tra core (CCD) e controller I/O.",
+   "details": "Su Ryzen 7000/9000 Auto imposta un valore sicuro (circa 2000 MHz). Molte CPU reggono 2033–2133 MHz con un piccolo guadagno di latenza; valori troppo alti causano errori silenziosi (WHEA) o instabilità. Non è legato 1:1 alla RAM su AM5.",
+   "tips": [
+    "Se cambi FCLK, verifica la stabilità con test di memoria lunghi (es. memtest, y-cruncher)."
+   ]
+  },
+  "en": {
+   "summary": "Infinity Fabric frequency, the internal link between cores (CCDs) and the I/O die.",
+   "details": "On Ryzen 7000/9000 Auto picks a safe value (around 2000 MHz). Many CPUs handle 2033–2133 MHz for a small latency gain; too high causes silent errors (WHEA) or instability. On AM5 it isn't tied 1:1 to RAM.",
+   "tips": [
+    "If you change FCLK, validate with long memory tests (e.g. memtest, y-cruncher)."
+   ]
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "uclk",
+   "soc_voltage",
+   "expo"
+  ]
+ },
+ {
+  "id": "uclk",
+  "match": [
+   "^UCLK DIV1 MODE$",
+   "^UCLK",
+   "^Memory Controller Clock"
+  ],
+  "category": "memory",
+  "risk": "medium",
+  "it": {
+   "summary": "Rapporto tra controller della memoria (UCLK) e frequenza della RAM (MCLK).",
+   "details": "UCLK=MEMCLK (1:1) dà la latenza migliore ed è il default fino a circa 6000–6400 MT/s su AM5. Oltre, il controller passa a 1:2 (UCLK=MEMCLK/2). Forzare 1:1 a frequenze alte richiede più tensione SoC e può non essere stabile.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Ratio between memory controller (UCLK) and RAM frequency (MCLK).",
+   "details": "UCLK=MEMCLK (1:1) gives the best latency and is the default up to about 6000–6400 MT/s on AM5. Above that the controller switches to 1:2. Forcing 1:1 at high speeds needs more SoC voltage and may not be stable.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "fclk",
+   "soc_voltage"
+  ]
+ },
+ {
+  "id": "ecc",
+  "match": [
+   "^ECC$",
+   "^ECC Mode$",
+   "^DRAM ECC"
+  ],
+  "category": "memory",
+  "risk": "low",
+  "it": {
+   "summary": "Correzione degli errori della memoria (richiede moduli ECC).",
+   "details": "Con moduli ECC veri corregge errori di singolo bit. Con moduli normali non ha effetto. Nota: la DDR5 ha un 'on-die ECC' interno che non è la stessa cosa.",
+   "tips": [
+    "Linux: edac-util o rasdaemon mostrano gli errori corretti."
+   ]
+  },
+  "en": {
+   "summary": "Memory error correction (requires ECC modules).",
+   "details": "With real ECC modules it corrects single-bit errors. With normal modules it has no effect. Note: DDR5's internal 'on-die ECC' is not the same thing.",
+   "tips": [
+    "Linux: edac-util or rasdaemon show corrected errors."
+   ]
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": []
+ },
+ {
+  "id": "memory_fast_boot",
+  "match": [
+   "^Memory Fast Boot$"
+  ],
+  "category": "memory",
+  "risk": "low",
+  "it": {
+   "summary": "Riutilizza i parametri della memoria per avvii più rapidi (equivalente MSI di Memory Context Restore).",
+   "details": "Disattivarlo forza il training a ogni avvio: utile solo per diagnosticare instabilità.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Reuses memory parameters for faster boots (MSI's equivalent of Memory Context Restore).",
+   "details": "Disabling it forces training at every boot: only useful when diagnosing instability.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto / Enabled"
+  },
+  "related": [
+   "mcr"
+  ]
+ },
+ {
+  "id": "soc_voltage",
+  "match": [
+   "^SoC Voltage",
+   "^CPU NB/SoC Voltage",
+   "^VDDCR_SOC",
+   "^Adjusted SoC Voltage"
+  ],
+  "category": "voltage",
+  "risk": "high",
+  "it": {
+   "summary": "Tensione del SoC/IO die: alimenta controller della memoria, Infinity Fabric e I/O.",
+   "details": "Con EXPO il BIOS la alza automaticamente (tipicamente 1,20–1,30 V). Su AM5 AMD limita la tensione SoC a 1,30 V: valori superiori hanno danneggiato CPU nel 2023 e i BIOS recenti li bloccano. Non superare 1,30 V; per DDR5-6000 di solito bastano 1,20–1,25 V.",
+   "tips": [
+    "Lascia Auto a meno che non stai ottimizzando la RAM a mano.",
+    "Tensioni più alte = più calore e consumo a riposo."
+   ]
+  },
+  "en": {
+   "summary": "SoC/IO die voltage: feeds the memory controller, Infinity Fabric and I/O.",
+   "details": "With EXPO the BIOS raises it automatically (typically 1.20–1.30 V). On AM5 AMD caps SoC voltage at 1.30 V: higher values damaged CPUs in 2023 and recent BIOSes block them. Do not exceed 1.30 V; DDR5-6000 usually needs 1.20–1.25 V.",
+   "tips": [
+    "Leave Auto unless you are tuning RAM by hand.",
+    "Higher voltage = more heat and idle power."
+   ]
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "expo",
+   "fclk",
+   "vddio"
+  ]
+ },
+ {
+  "id": "vddio",
+  "match": [
+   "VDDIO",
+   "^DRAM Voltage",
+   "^VDD Voltage",
+   "^VDDQ"
+  ],
+  "category": "voltage",
+  "risk": "high",
+  "it": {
+   "summary": "Tensioni della memoria (VDD/VDDQ dei moduli, VDDIO del controller nella CPU).",
+   "details": "EXPO le imposta da solo secondo il profilo (spesso 1,25–1,40 V per i moduli). Cambiarle a mano serve solo per overclock manuale della RAM. Valori eccessivi accorciano la vita dei moduli e del controller.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Memory voltages (module VDD/VDDQ, CPU memory controller VDDIO).",
+   "details": "EXPO sets them from the profile (often 1.25–1.40 V for modules). Change them by hand only for manual RAM overclocking. Excessive values shorten the life of modules and controller.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "expo",
+   "soc_voltage"
+  ]
+ },
+ {
+  "id": "vddg",
+  "match": [
+   "VDDG",
+   "^VDDP"
+  ],
+  "category": "voltage",
+  "risk": "high",
+  "it": {
+   "summary": "Tensioni interne della CPU per i collegamenti tra CCD e IO die.",
+   "details": "Regolazioni da overclock estremo della memoria/fabric. Lasciare su Auto.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Internal CPU voltages for the links between CCDs and the I/O die.",
+   "details": "Extreme memory/fabric overclocking knobs. Leave on Auto.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "fclk"
+  ]
+ },
+ {
+  "id": "core_voltage",
+  "match": [
+   "^CPU Core Voltage",
+   "^CPU Vcore",
+   "^Override CPU Core Voltage$",
+   "^CPU Offset Voltage",
+   "^CPU Core Voltage Offset",
+   "^CPU CCD Voltage"
+  ],
+  "category": "voltage",
+  "risk": "high",
+  "it": {
+   "summary": "Tensione dei core della CPU (fissa, override o offset).",
+   "details": "Sui Ryzen moderni la tensione è gestita dinamicamente dalla CPU: una tensione fissa disattiva i risparmi energetici e spesso peggiora le prestazioni in boost. Per ridurre consumi e temperature è più efficace e sicuro usare Curve Optimizer con valori negativi.",
+   "tips": [
+    "Un offset negativo piccolo è relativamente sicuro; tensioni fisse alte possono danneggiare la CPU."
+   ]
+  },
+  "en": {
+   "summary": "CPU core voltage (fixed, override or offset).",
+   "details": "On modern Ryzen the voltage is managed dynamically by the CPU: a fixed voltage disables power saving and often hurts boost performance. To reduce power and temperature, Curve Optimizer with negative values is more effective and safer.",
+   "tips": [
+    "A small negative offset is relatively safe; high fixed voltages can damage the CPU."
+   ]
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "curve_optimizer",
+   "pbo"
+  ]
+ },
+ {
+  "id": "llc",
+  "match": [
+   "Loadline Calibration",
+   "^LLC",
+   "Load-?Line"
+  ],
+  "category": "voltage",
+  "risk": "medium",
+  "it": {
+   "summary": "Compensazione del calo di tensione sotto carico (Load Line Calibration).",
+   "details": "Livelli alti mantengono la tensione più stabile sotto carico ma causano picchi (overshoot) nei passaggi di carico. Per uso normale Auto è la scelta giusta.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Compensation for voltage droop under load (Load Line Calibration).",
+   "details": "Higher levels keep voltage flatter under load but cause overshoot on load transitions. Auto is right for normal use.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "core_voltage",
+   "soc_voltage"
+  ]
+ },
+ {
+  "id": "pbo",
+  "match": [
+   "^Precision Boost Overdrive$",
+   "^PBO$",
+   "^PBO Limits$",
+   "^PBO Mode$"
+  ],
+  "category": "cpu",
+  "risk": "medium",
+  "it": {
+   "summary": "Precision Boost Overdrive: alza i limiti di potenza e corrente della CPU per boost più lunghi e alti.",
+   "details": "'Auto/Disabled' rispetta le specifiche AMD. 'Enabled/Advanced' con limiti 'Motherboard' lascia consumare molto di più: qualche % di prestazioni in multi-thread in cambio di molto più calore e consumo. Su Ryzen 9000 i guadagni sono modesti; spesso conviene di più Curve Optimizer negativo. Tecnicamente fuori specifica per la garanzia AMD.",
+   "tips": [
+    "Abbina sempre un buon dissipatore: la CPU arriverà al limite termico (~95 °C) per design.",
+    "'Eco Mode' (limiti più bassi) riduce molto consumi e temperature perdendo poco."
+   ]
+  },
+  "en": {
+   "summary": "Precision Boost Overdrive: raises CPU power and current limits for longer, higher boost.",
+   "details": "'Auto/Disabled' follows AMD specs. 'Enabled/Advanced' with 'Motherboard' limits lets it draw much more power: a few % more multi-thread performance for a lot more heat and power. On Ryzen 9000 the gains are modest; negative Curve Optimizer is often the better deal. Technically outside AMD's warranty terms.",
+   "tips": [
+    "Pair it with a good cooler: the CPU will reach its thermal limit (~95 °C) by design.",
+    "'Eco Mode' (lower limits) cuts power and temperatures a lot for little performance loss."
+   ]
+  },
+  "recommend": {
+   "general": "Auto",
+   "gaming": "Auto / Advanced",
+   "efficiency": "Eco Mode / Auto"
+  },
+  "related": [
+   "curve_optimizer",
+   "ppt",
+   "thermal_limit",
+   "cpb"
+  ]
+ },
+ {
+  "id": "ppt",
+  "match": [
+   "^PPT Limit",
+   "^TDC Limit",
+   "^EDC Limit",
+   "^PPT$",
+   "^TDC$",
+   "^EDC$",
+   "^Package Power Limit",
+   "TDC_VDDCR",
+   "EDC_VDDCR",
+   "^SOC (TDC|EDC) Limit"
+  ],
+  "category": "cpu",
+  "risk": "medium",
+  "it": {
+   "summary": "Limiti di potenza (PPT, in W) e corrente (TDC/EDC, in A) usati da PBO in modalità manuale.",
+   "details": "0 significa 'usa il valore predefinito'. Abbassarli rispetto alle specifiche riduce consumi e temperature (come un Eco Mode); alzarli permette boost più lunghi. Ryzen 9 9900X di serie: PPT circa 162 W.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Power (PPT, in W) and current (TDC/EDC, in A) limits used by PBO in manual mode.",
+   "details": "0 means 'use the default'. Lowering them below spec cuts power and temperatures (like Eco Mode); raising them allows longer boosts. A stock Ryzen 9 9900X has a PPT around 162 W.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "0 / Auto"
+  },
+  "related": [
+   "pbo"
+  ]
+ },
+ {
+  "id": "curve_optimizer",
+  "match": [
+   "Curve Optimizer",
+   "^Curve Shaper"
+  ],
+  "category": "cpu",
+  "risk": "medium",
+  "it": {
+   "summary": "Sposta la curva tensione/frequenza della CPU: valori negativi = meno tensione alla stessa frequenza.",
+   "details": "Un 'Negative' ben regolato (spesso −10…−30 per core) riduce temperature e consumi e permette boost più alti: il miglior rapporto beneficio/rischio sui Ryzen moderni. Valori troppo negativi causano crash o errori soprattutto a carico leggero o a riposo, a volte dopo giorni. 'Sign' sceglie Positivo/Negativo, 'Magnitude' l'entità.",
+   "tips": [
+    "Procedi per gradi (es. −5 alla volta) e testa con carichi leggeri e pesanti (es. CoreCycler, OCCT).",
+    "Se compaiono riavvii casuali, riduci il valore."
+   ]
+  },
+  "en": {
+   "summary": "Shifts the CPU voltage/frequency curve: negative values = less voltage at the same frequency.",
+   "details": "A well-tuned 'Negative' (often −10…−30 per core) lowers temperature and power and allows higher boost: the best benefit/risk ratio on modern Ryzen. Too negative causes crashes or errors especially at light load or idle, sometimes after days. 'Sign' picks Positive/Negative, 'Magnitude' the amount.",
+   "tips": [
+    "Go step by step (e.g. −5 at a time) and test light and heavy loads (e.g. CoreCycler, OCCT).",
+    "If random reboots appear, reduce the value."
+   ]
+  },
+  "recommend": {
+   "general": "0 / Auto"
+  },
+  "related": [
+   "pbo",
+   "core_voltage"
+  ]
+ },
+ {
+  "id": "cpb",
+  "match": [
+   "^Core Performance Boost$",
+   "^Precision Boost$",
+   "^Turbo Mode$",
+   "^Intel(\\(R\\))? Turbo Boost"
+  ],
+  "category": "cpu",
+  "risk": "low",
+  "it": {
+   "summary": "Boost automatico della frequenza oltre quella base.",
+   "details": "Disattivarlo blocca la CPU alla frequenza base: molto meno calore e rumore, ma prestazioni nettamente inferiori. Utile solo per test o casi particolari (silenzio assoluto, alimentazione limitata).",
+   "tips": []
+  },
+  "en": {
+   "summary": "Automatic frequency boost above base clock.",
+   "details": "Disabling it locks the CPU at base clock: far less heat and noise, but much lower performance. Only useful for testing or special cases (silence, limited power).",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto / Enabled",
+   "efficiency": "Auto"
+  },
+  "related": [
+   "pbo"
+  ]
+ },
+ {
+  "id": "thermal_limit",
+  "match": [
+   "^Platform Thermal Throttle",
+   "^Thermal Limit",
+   "^Tjmax",
+   "^Temperature Limit"
+  ],
+  "category": "cpu",
+  "risk": "low",
+  "it": {
+   "summary": "Temperatura massima prima che la CPU riduca la frequenza.",
+   "details": "Il default AMD per Ryzen 7000/9000 è 95 °C. Abbassarlo (es. 85 °C) rende la CPU più fresca e silenziosa con una piccola perdita di prestazioni nei carichi lunghi. Non serve alzarlo.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Maximum temperature before the CPU lowers its frequency.",
+   "details": "AMD's default for Ryzen 7000/9000 is 95 °C. Lowering it (e.g. 85 °C) keeps the CPU cooler and quieter with a small loss in long loads. No need to raise it.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto",
+   "efficiency": "85"
+  },
+  "related": [
+   "pbo"
+  ]
+ },
+ {
+  "id": "smt",
+  "match": [
+   "^SMT Control$",
+   "^SMT Mode$",
+   "^Hyper-?Threading",
+   "^SMT$"
+  ],
+  "category": "cpu",
+  "risk": "low",
+  "it": {
+   "summary": "Simultaneous Multi-Threading: due thread per core (AMD SMT / Intel Hyper-Threading).",
+   "details": "Aumenta le prestazioni nei carichi molto paralleli (compilazione, rendering, VM). Disattivarlo può aiutare in rarissimi giochi o per ragioni di sicurezza estreme. Lasciare attivo.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Simultaneous Multi-Threading: two threads per core (AMD SMT / Intel Hyper-Threading).",
+   "details": "Boosts heavily parallel workloads (compiling, rendering, VMs). Disabling it may help in very rare games or for extreme security setups. Keep it on.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": []
+ },
+ {
+  "id": "cppc",
+  "match": [
+   "^CPPC",
+   "^Collaborative Power"
+  ],
+  "category": "cpu",
+  "risk": "low",
+  "it": {
+   "summary": "Collaborative Processor Performance Control: il sistema operativo sa quali core sono più veloci e controlla le frequenze.",
+   "details": "Necessario per l'amd-pstate su Linux (migliore gestione di frequenze e consumi) e per far usare a Windows i core 'migliori'. 'Preferred Cores' indica i core più veloci. Lasciare attivo/Auto.",
+   "tips": [
+    "Linux: cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver deve mostrare amd-pstate-epp."
+   ]
+  },
+  "en": {
+   "summary": "Collaborative Processor Performance Control: the OS knows which cores are fastest and controls frequencies.",
+   "details": "Required for amd-pstate on Linux (better frequency and power management) and lets Windows use the 'best' cores. 'Preferred Cores' marks the fastest cores. Keep enabled/Auto.",
+   "tips": [
+    "Linux: cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver should show amd-pstate-epp."
+   ]
+  },
+  "recommend": {
+   "general": "Auto / Enabled"
+  },
+  "related": [
+   "cstate"
+  ]
+ },
+ {
+  "id": "ccd_control",
+  "match": [
+   "^CCD\\d Core Control$",
+   "^Downcore Control$",
+   "^CCD Control$",
+   "^Core Control$"
+  ],
+  "category": "cpu",
+  "risk": "medium",
+  "it": {
+   "summary": "Disattiva core o interi CCD (chiplet).",
+   "details": "Usato per test, per simulare CPU con meno core o per ridurre consumi. Riduce direttamente le prestazioni multi-thread. Lasciare Auto.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Disables cores or whole CCDs (chiplets).",
+   "details": "Used for testing, to simulate CPUs with fewer cores or to cut power. Directly lowers multi-thread performance. Keep Auto.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": []
+ },
+ {
+  "id": "prefetch",
+  "match": [
+   "Prefetcher$",
+   "Prefetch Mode$",
+   "^Hardware Prefetcher"
+  ],
+  "category": "cpu",
+  "risk": "low",
+  "it": {
+   "summary": "Prefetcher hardware: precaricano in cache i dati che la CPU probabilmente userà.",
+   "details": "Attivi migliorano quasi tutti i carichi. Si disattivano solo per misure o casi molto specifici. Lasciare Auto.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Hardware prefetchers: load into cache data the CPU will probably need.",
+   "details": "On, they improve almost every workload. Disable only for measurements or very specific cases. Keep Auto.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": []
+ },
+ {
+  "id": "ratio",
+  "match": [
+   "^CPU Ratio$",
+   "Ratio$",
+   "^CPU Frequency$",
+   "^CCD\\d Ratio$",
+   "^CPU Ratio Apply Mode$"
+  ],
+  "category": "cpu",
+  "risk": "high",
+  "it": {
+   "summary": "Moltiplicatore/frequenza fissa della CPU (overclock manuale).",
+   "details": "Una frequenza fissa su tutti i core disattiva il boost dinamico: sui Ryzen moderni di solito peggiora le prestazioni in single-thread e aumenta consumi. Lasciare Auto e usare PBO/Curve Optimizer.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Fixed CPU multiplier/frequency (manual overclock).",
+   "details": "A fixed all-core frequency disables dynamic boost: on modern Ryzen it usually hurts single-thread performance and increases power. Keep Auto and use PBO/Curve Optimizer.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": [
+   "pbo",
+   "curve_optimizer"
+  ]
+ },
+ {
+  "id": "game_boost",
+  "match": [
+   "Game Boost$",
+   "^AI OC$",
+   "^OC Explore Mode$",
+   "^Performance Switch$"
+  ],
+  "category": "cpu",
+  "risk": "medium",
+  "it": {
+   "summary": "Funzioni di overclock automatico o di livello avanzato del produttore (MSI).",
+   "details": "Game Boost e AI OC applicano un overclock preimpostato: possono aumentare molto tensioni e consumi rispetto ai benefici. OC Explore Mode mostra solo più opzioni nel BIOS. Per stabilità e longevità lasciarle disattivate.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Vendor automatic overclock or advanced-level features (MSI).",
+   "details": "Game Boost and AI OC apply a preset overclock: they can raise voltage and power a lot for little benefit. OC Explore Mode only reveals more BIOS options. For stability and longevity keep them off.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Disabled"
+  },
+  "related": [
+   "pbo"
+  ]
+ },
+ {
+  "id": "cstate",
+  "match": [
+   "^Global C-?state Control$",
+   "^C-?States?$",
+   "^CPU C-?States",
+   "^Package C State"
+  ],
+  "category": "power",
+  "risk": "medium",
+  "it": {
+   "summary": "Stati di risparmio energetico della CPU quando è inattiva.",
+   "details": "Fondamentali per consumi e temperature a riposo e per raggiungere i boost più alti (i core inattivi dormono e lasciano margine agli altri). Disattivarli può ridurre una minima latenza, ma consuma di più. In passato si disattivavano per evitare blocchi a riposo su Linux con Ryzen di prima generazione: oggi non serve.",
+   "tips": [
+    "Se hai blocchi a riposo, prova prima Power Supply Idle Control = Typical Current Idle."
+   ]
+  },
+  "en": {
+   "summary": "CPU power-saving states when idle.",
+   "details": "Essential for idle power and temperature and for reaching the highest boost (idle cores sleep and leave headroom). Disabling them may shave a little latency but uses more power. In the past they were disabled to avoid idle freezes on first-gen Ryzen under Linux: no longer needed.",
+   "tips": [
+    "If you get idle freezes, first try Power Supply Idle Control = Typical Current Idle."
+   ]
+  },
+  "recommend": {
+   "general": "Auto",
+   "efficiency": "Enabled",
+   "gaming": "Auto"
+  },
+  "related": [
+   "psu_idle",
+   "cppc"
+  ]
+ },
+ {
+  "id": "psu_idle",
+  "match": [
+   "Power Supply Idle Control$"
+  ],
+  "category": "power",
+  "risk": "low",
+  "it": {
+   "summary": "Quanta corrente la CPU chiede all'alimentatore quando è a riposo.",
+   "details": "'Low Current Idle' consuma meno; 'Typical Current Idle' è più compatibile con alimentatori che non gestiscono bene carichi bassissimi e risolve blocchi o riavvii a riposo (classico problema di Linux con alcuni sistemi Ryzen).",
+   "tips": []
+  },
+  "en": {
+   "summary": "How much current the CPU draws from the PSU when idle.",
+   "details": "'Low Current Idle' uses less power; 'Typical Current Idle' is more compatible with PSUs that don't handle very low loads well and fixes idle freezes or reboots (a classic Linux issue on some Ryzen systems).",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto",
+   "efficiency": "Low Current Idle"
+  },
+  "related": [
+   "cstate"
+  ]
+ },
+ {
+  "id": "erp",
+  "match": [
+   "^ErP Ready$",
+   "^ErP",
+   "^Deep Sleep",
+   "^EuP"
+  ],
+  "category": "power",
+  "risk": "low",
+  "it": {
+   "summary": "Riduce al minimo il consumo a PC spento (norma europea ErP/EuP, < 0,5 W).",
+   "details": "Con ErP attivo, a PC spento USB e LAN non sono alimentati: niente ricarica dei dispositivi USB, niente Wake-on-LAN e niente accensione da tastiera. Disattivato consuma qualche watt in più da spento.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Minimises power when the PC is off (EU ErP/EuP rule, < 0.5 W).",
+   "details": "With ErP on, USB and LAN aren't powered when off: no USB charging, no Wake-on-LAN, no power-on from keyboard. Off, it draws a few more watts while shut down.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Disabled",
+   "efficiency": "Enabled"
+  },
+  "related": [
+   "wake"
+  ]
+ },
+ {
+  "id": "wake",
+  "match": [
+   "^Resume By",
+   "^Wake Up Event",
+   "^Wake on LAN",
+   "Wake Up Command$",
+   "^Power On By"
+  ],
+  "category": "power",
+  "risk": "low",
+  "it": {
+   "summary": "Eventi che possono accendere o risvegliare il PC (rete, USB, RTC, periferiche PCIe).",
+   "details": "Utili per accensione remota (Wake-on-LAN) o programmata. Se il PC si risveglia da solo, uno di questi è spesso il responsabile (tipicamente USB o PCI-E).",
+   "tips": [
+    "Linux: cat /proc/acpi/wakeup mostra cosa può risvegliare il sistema."
+   ]
+  },
+  "en": {
+   "summary": "Events that can power on or wake the PC (network, USB, RTC, PCIe devices).",
+   "details": "Useful for remote (Wake-on-LAN) or scheduled power-on. If the PC wakes up by itself, one of these is often the cause (typically USB or PCI-E).",
+   "tips": [
+    "Linux: cat /proc/acpi/wakeup lists what can wake the system."
+   ]
+  },
+  "recommend": {
+   "general": "Disabled / Auto"
+  },
+  "related": [
+   "erp"
+  ]
+ },
+ {
+  "id": "hibernate",
+  "match": [
+   "^Enable Hibernation$"
+  ],
+  "category": "power",
+  "risk": "low",
+  "it": {
+   "summary": "Annuncia al sistema operativo il supporto all'ibernazione (S4).",
+   "details": "Serve se usi l'ibernazione. Non ha effetti sulle prestazioni.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Advertises hibernation (S4) support to the OS.",
+   "details": "Needed if you use hibernation. No performance effect.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Enabled"
+  },
+  "related": []
+ },
+ {
+  "id": "spread",
+  "match": [
+   "Spread Spectrum$",
+   "^SSC$"
+  ],
+  "category": "power",
+  "risk": "low",
+  "it": {
+   "summary": "Modula leggermente il clock per ridurre le interferenze elettromagnetiche.",
+   "details": "Utile per conformità EMI. In overclock si disattiva per un clock più preciso. Per uso normale lasciare Auto.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Slightly modulates the clock to reduce electromagnetic interference.",
+   "details": "Helps EMI compliance. Disabled when overclocking for a more precise clock. Leave Auto for normal use.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": []
+ },
+ {
+  "id": "secureboot",
+  "match": [
+   "^Secure Boot$",
+   "^Secure Boot Mode$",
+   "^Secure Boot Preset$",
+   "^Secure Boot Control$"
+  ],
+  "category": "security",
+  "risk": "medium",
+  "it": {
+   "summary": "Avvia solo bootloader e kernel firmati con chiavi fidate.",
+   "details": "Protegge da malware che si avvia prima del sistema operativo (bootkit). Richiesto da Windows 11 e da alcuni giochi con anti-cheat. Le distribuzioni Linux principali (Ubuntu, Fedora, openSUSE) funzionano con Secure Boot grazie a shim; driver esterni (NVIDIA, VirtualBox) vanno firmati (MOK).",
+   "tips": [
+    "Richiede CSM disattivato.",
+    "Linux: mokutil --sb-state mostra lo stato."
+   ]
+  },
+  "en": {
+   "summary": "Only boots bootloaders and kernels signed with trusted keys.",
+   "details": "Protects against malware that starts before the OS (bootkits). Required by Windows 11 and some anti-cheat games. Major Linux distributions (Ubuntu, Fedora, openSUSE) work with Secure Boot via shim; out-of-tree drivers (NVIDIA, VirtualBox) must be signed (MOK).",
+   "tips": [
+    "Requires CSM disabled.",
+    "Linux: mokutil --sb-state shows the status."
+   ]
+  },
+  "recommend": {
+   "general": "Enabled"
+  },
+  "related": [
+   "csm",
+   "tpm"
+  ]
+ },
+ {
+  "id": "tpm",
+  "match": [
+   "fTPM",
+   "^TPM",
+   "^Security Device Support$",
+   "^Intel(\\(R\\))? PTT",
+   "^TPM State$",
+   "^Trusted Computing"
+  ],
+  "category": "security",
+  "risk": "medium",
+  "it": {
+   "summary": "TPM (firmware fTPM di AMD o PTT di Intel): chip di sicurezza per chiavi e misure di avvio.",
+   "details": "Richiesto da Windows 11; usato da BitLocker, Windows Hello e su Linux per sbloccare dischi cifrati (systemd-cryptenroll). Attenzione: cancellare il TPM ('Erase fTPM') o cambiare CPU rende inaccessibili le chiavi salvate (es. BitLocker chiederà la chiave di ripristino).",
+   "tips": [
+    "Prima di aggiornare il BIOS o resettarlo, tieni a portata la chiave di ripristino BitLocker."
+   ]
+  },
+  "en": {
+   "summary": "TPM (AMD firmware fTPM or Intel PTT): security chip for keys and boot measurements.",
+   "details": "Required by Windows 11; used by BitLocker, Windows Hello and on Linux to unlock encrypted disks (systemd-cryptenroll). Warning: clearing the TPM ('Erase fTPM') or changing the CPU makes stored keys inaccessible (BitLocker will ask for the recovery key).",
+   "tips": [
+    "Before updating or resetting the BIOS, keep your BitLocker recovery key at hand."
+   ]
+  },
+  "recommend": {
+   "general": "Enabled"
+  },
+  "related": [
+   "secureboot"
+  ]
+ },
+ {
+  "id": "fast_boot",
+  "match": [
+   "^Fast Boot$",
+   "^MSI Fast Boot$",
+   "^Ultra Fast Boot$"
+  ],
+  "category": "boot",
+  "risk": "low",
+  "it": {
+   "summary": "Salta parte dei controlli all'avvio per accendere più in fretta.",
+   "details": "Riduce di qualche secondo l'avvio, ma può impedire di entrare nel BIOS con la tastiera o di avviare da USB, e a volte dà problemi con dual boot. Su Linux non porta vantaggi significativi.",
+   "tips": [
+    "Se non riesci più a entrare nel BIOS: da Linux usa 'systemctl reboot --firmware-setup'."
+   ]
+  },
+  "en": {
+   "summary": "Skips some boot checks to start faster.",
+   "details": "Saves a few seconds, but can prevent entering the BIOS with the keyboard or booting from USB, and sometimes breaks dual boot. No significant benefit on Linux.",
+   "tips": [
+    "If you can't enter the BIOS anymore: from Linux use 'systemctl reboot --firmware-setup'."
+   ]
+  },
+  "recommend": {
+   "general": "Disabled"
+  },
+  "related": [
+   "csm"
+  ]
+ },
+ {
+  "id": "hpet",
+  "match": [
+   "^HPET$",
+   "^High Precision Event Timer"
+  ],
+  "category": "boot",
+  "risk": "low",
+  "it": {
+   "summary": "Timer hardware ad alta precisione.",
+   "details": "I sistemi moderni usano altri timer (TSC); lasciare attivo non rallenta. I 'tweak' che lo disattivano danno benefici dubbi.",
+   "tips": []
+  },
+  "en": {
+   "summary": "High-precision hardware timer.",
+   "details": "Modern systems use other timers (TSC); leaving it on doesn't slow anything. 'Tweaks' that disable it have dubious benefits.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Enabled / Auto"
+  },
+  "related": []
+ },
+ {
+  "id": "onboard",
+  "match": [
+   "^Onboard (LAN|Wi-Fi|WiFi|Audio)",
+   "^HD Audio Controller$",
+   "^Onboard Wi-Fi/BT",
+   "^LAN Option ROM$",
+   "PXE",
+   "^Network Stack"
+  ],
+  "category": "devices",
+  "risk": "low",
+  "it": {
+   "summary": "Attiva o disattiva periferiche integrate (rete, Wi-Fi/Bluetooth, audio) o il loro avvio da rete.",
+   "details": "Disattivare ciò che non usi riduce leggermente consumi e tempi di avvio e libera risorse. 'PXE / Option ROM / Network Stack' servono solo per l'avvio da rete: di solito vanno disattivati.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Enables or disables onboard devices (network, Wi-Fi/Bluetooth, audio) or network boot.",
+   "details": "Disabling what you don't use saves a little power and boot time. 'PXE / Option ROM / Network Stack' are only for network boot: usually keep them off.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Enabled"
+  },
+  "related": []
+ },
+ {
+  "id": "usb_gen",
+  "match": [
+   "^USB3? Gen",
+   "^USB 3\\.0 Gen Speed$",
+   "^USB Gen Select"
+  ],
+  "category": "devices",
+  "risk": "low",
+  "it": {
+   "summary": "Velocità massima delle porte USB.",
+   "details": "Abbassarla (es. da 20 Gbps a 10 Gbps) aiuta solo se un dispositivo o un cavo dà errori o disconnessioni.",
+   "tips": []
+  },
+  "en": {
+   "summary": "Maximum USB port speed.",
+   "details": "Lowering it (e.g. 20 → 10 Gbps) only helps if a device or cable causes errors or disconnects.",
+   "tips": []
+  },
+  "recommend": {
+   "general": "Auto"
+  },
+  "related": []
+ }
+]

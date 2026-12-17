@@ -34,11 +34,27 @@ def main():
     ap.add_argument('--snapshots', action='store_true', help='elenca le istantanee salvate')
     ap.add_argument('--compare', nargs='*', metavar='FILE', help='confronta istantanee / configurazione attuale')
     ap.add_argument('--all', action='store_true', help='nel confronto include i menu di altre CPU')
+    ap.add_argument('--explain', metavar='OPZIONE', help='spiega un\'opzione del BIOS con la guida integrata (es. "EXPO")')
     ap.add_argument('--info', action='store_true', help='mostra informazioni su hardware e produttore ed esce')
     ap.add_argument('--ifr', default=IFR_DIR, help='cartella degli IFR estratti')
     ap.add_argument('--efivars', default=EFIVARS_DIR, help='cartella delle variabili EFI')
     ap.add_argument('--out', default=os.path.join(PROJECT_DIR, 'report.html'), help='file HTML di output')
     a = ap.parse_args()
+
+    if a.explain:
+        import knowledge
+        e = knowledge.lookup(a.explain)
+        if not e:
+            raise SystemExit(_('Nessuna voce della guida per «{n}».').format(n=a.explain))
+        t = knowledge.text(e)
+        print(f"{a.explain} — {knowledge.category_label(e['category'])}, {knowledge.risk_label(e['risk'])}\n")
+        print(t['summary'] + '\n'); print(t['details'])
+        for tip in t.get('tips') or []: print('  • ' + tip)
+        if e.get('recommend'):
+            print('\n' + _('Valore consigliato') + ':')
+            for u in knowledge.USES:
+                if u in e['recommend']: print(f"  {knowledge.use_label(u):26} {e['recommend'][u]}")
+        return
 
     dmi = read_dmi(); vi = vendors.vendor_info(dmi); cpu = cpu_info()
     if a.info:
