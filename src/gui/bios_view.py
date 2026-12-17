@@ -158,21 +158,33 @@ class BiosView(Gtk.Box):
         first = to_select or next((r for r in self._rows() if r.get_selectable()), None)
         if first:
             self.list.select_row(first)
-            if to_select: GLib.idle_add(self._scroll_to, to_select)
+            if to_select:
+                self._scroll_tries = 0
+                GLib.timeout_add(40, self._scroll_to, to_select)
         else:
             self._help(None)
-        self.list.grab_focus()
+        if not to_select: self.list.grab_focus()
 
     def _rows(self):
         c = self.list.get_first_child()
         while c: yield c; c = c.get_next_sibling()
 
     def _scroll_to(self, row):
+        """Porta la riga al centro della vista. Aspetta che GTK abbia disposto la lista
+        (altrimenti le coordinate sono sbagliate), poi la evidenzia per un momento."""
+        if row.get_parent() is not self.list: return False          # pagina cambiata nel frattempo
+        adj = self.list_sc.get_vadjustment()
         ok, rect = row.compute_bounds(self.list)
+        self._scroll_tries += 1
+        if (not ok or adj.get_upper() <= adj.get_page_size() and rect.get_y() > adj.get_page_size()
+                or row.get_allocated_height() == 0) and self._scroll_tries < 25:
+            return True                                              # layout non ancora pronto: riprova
         if ok:
-            adj = self.list_sc.get_vadjustment()
-            adj.set_value(max(0, rect.get_y() - adj.get_page_size() / 3))
+            target = rect.get_y() - (adj.get_page_size() - rect.get_height()) / 2
+            adj.set_value(max(adj.get_lower(), min(target, adj.get_upper() - adj.get_page_size())))
         row.grab_focus()
+        row.add_css_class('bios-found')
+        GLib.timeout_add(1500, lambda: row.remove_css_class('bios-found') or False)
         return False
 
     def _jump(self, ref):
@@ -194,6 +206,7 @@ class BiosView(Gtk.Box):
             prompt.set_text(f"▸ {e['name']}"); prompt.set_css_classes(['bios-ref'])
             if not target: prompt.add_css_class('bios-gray')
         elif t == 'text':
+            if not e['name'].strip(): return None      # testo senza etichetta: nel BIOS reale non si vede
             prompt.set_text(e['name']); value.set_text(e['text'] if e['text'] not in ('N/A', '') else _('(dinamico)'))
             value.set_css_classes(['bios-text']); box.append(value)
         elif t == 'misc':

@@ -21,6 +21,8 @@
 .bios-list row { padding: 3px 14px; border-radius: 0; }
 .bios-list row:selected { background-color: #2a4f8c; }
 .bios-list row:hover { background-color: #183563; }
+.bios-list row.bios-found { background-color: #8a5a00; }
+.bios-list row.bios-found:selected { background-color: #a36d00; }
 .bios-prompt { font-family: monospace; }
 .bios-value { font-family: monospace; color: #ffd27a; }
 .bios-value.changed { color: #ff9f5a; }
