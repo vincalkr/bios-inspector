@@ -29,10 +29,13 @@ class Window(Adw.ApplicationWindow):
                                description=_('Importa il file del BIOS installato, scaricalo dal produttore '
                                            'oppure leggilo dalla flash per vedere tutte le opzioni.'))
         btns = Gtk.Box(halign=Gtk.Align.CENTER, spacing=12)
-        for lbl, act, cls in ((_('Importa BIOS…'), 'win.import', ['pill', 'suggested-action']),
-                              (_('Scarica dal produttore…'), 'win.download', ['pill']),
-                              (_('Leggi dalla flash…'), 'win.flash', ['pill'])):
-            btns.append(Gtk.Button(label=lbl, action_name=act, css_classes=cls))
+        # azione consigliata: download automatico se il produttore lo permette (es. MSI), altrimenti importa
+        auto = vendors.can_download(vendors.vendor_info(read_dmi()))
+        for lbl, act, primary in ((_('Scarica dal produttore…'), 'win.download', auto),
+                                  (_('Importa BIOS…'), 'win.import', not auto),
+                                  (_('Leggi dalla flash…'), 'win.flash', False)):
+            btns.append(Gtk.Button(label=lbl, action_name=act,
+                                   css_classes=['pill'] + (['suggested-action'] if primary else [])))
         empty.set_child(btns)
         self.stack = Gtk.Stack()
         self.stack.add_named(self.views, 'main'); self.stack.add_named(empty, 'empty')
@@ -177,7 +180,7 @@ class Window(Adw.ApplicationWindow):
         if path: self.snaps.compare_with_current(path)
 
     def _update_info(self):
-        vi = self.meta.get('vendor') if self.meta else vendors.vendor_info(__import__('bios_inspector.system', fromlist=['x']).read_dmi())
+        vi = self.meta.get('vendor') if self.meta else vendors.vendor_info(read_dmi())
         if not vi: return
         cpu = self.meta.get('cpu', '') if self.meta else ''
         var = self.meta.get('variant') if self.meta else None
@@ -236,6 +239,9 @@ class Window(Adw.ApplicationWindow):
         dlg.connect('response', resp); dlg.present(self)
 
     def on_flash(self):
+        import shutil
+        if not shutil.which('flashrom'):
+            return self._offer_flashrom_install()
         dlg = Adw.AlertDialog(heading=_('Leggi il BIOS dalla flash'),
                               body=_('Usa flashrom in sola lettura per copiare il firmware dalla memoria della scheda. '
                                    'Il sistema chiederà la password di amministratore con il suo dialogo. Su molte schede '
@@ -248,6 +254,30 @@ class Window(Adw.ApplicationWindow):
             os.makedirs(WORK_DIR, exist_ok=True)
             self._extract(lambda: firmware.dump_flash(os.path.join(WORK_DIR, 'flash.bin'), gui=True),
                           _('Lettura della flash…'))
+        dlg.connect('response', resp); dlg.present(self)
+
+    def _offer_flashrom_install(self):
+        import privileged
+        cmd = privileged.install_command('flashrom')
+        body = _('Per leggere il BIOS dalla flash serve il programma flashrom, che non è installato.')
+        dlg = Adw.AlertDialog(heading=_('flashrom non installato'))
+        dlg.add_response('cancel', _('Annulla'))
+        if cmd:
+            body += '\n\n' + _('Posso installarlo ora con il gestore pacchetti del sistema: '
+                                 'ti verrà chiesta la password di amministratore.') + f'\n\n{" ".join(cmd)}'
+            dlg.add_response('install', _('Installa'))
+            dlg.set_response_appearance('install', Adw.ResponseAppearance.SUGGESTED)
+            dlg.set_default_response('install')
+        else:
+            body += '\n\n' + _('Installalo con il gestore pacchetti della tua distribuzione, poi riprova.')
+        dlg.set_body(body)
+
+        def resp(_d, r):
+            if r != 'install': return
+
+            def done(_res):
+                self.toast(_('flashrom installato')); self._update_info(); self.on_flash()
+            self.run_bg(lambda: privileged.install_package('flashrom'), done, _('Installazione di flashrom…'))
         dlg.connect('response', resp); dlg.present(self)
 
     # ---- altro ------------------------------------------------------------------------------------

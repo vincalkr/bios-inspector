@@ -127,5 +127,13 @@
  "Usa flashrom in sola lettura per copiare il firmware dalla memoria della scheda. Il sistema chiederà la password di amministratore con il suo dialogo. Su molte schede moderne la lettura è bloccata dal chipset: in quel caso usa il file del produttore.": "Uses flashrom in read-only mode to copy the firmware from the board's flash chip. The system will ask for the administrator password with its own dialog. On many modern boards reading is blocked by the chipset: in that case use the manufacturer's file.",
  "OK": "OK",
  "Variabili del setup leggibili solo dall'amministratore: {n}. Alcuni valori mancano.": "Setup variables readable only by the administrator: {n}. Some values are missing.",
- "Impossibile chiedere la password": "Cannot ask for the password"
+ "Impossibile chiedere la password": "Cannot ask for the password",
+ "Per leggere il BIOS dalla flash serve il programma flashrom, che non è installato.": "Reading the BIOS from flash requires flashrom, which is not installed.",
+ "flashrom non installato": "flashrom not installed",
+ "Posso installarlo ora con il gestore pacchetti del sistema: ti verrà chiesta la password di amministratore.": "I can install it now with the system package manager: you will be asked for the administrator password.",
+ "Installa": "Install",
+ "Installalo con il gestore pacchetti della tua distribuzione, poi riprova.": "Install it with your distribution's package manager, then try again.",
+ "flashrom installato": "flashrom installed",
+ "Installazione di flashrom…": "Installing flashrom…",
+ "Gestore pacchetti non riconosciuto": "Package manager not recognised"
 }

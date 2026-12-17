@@ -120,3 +120,36 @@ def read_files(paths, gui=True):
     for name, data in zip(lines[0::2], lines[1::2]):
         if name and data: res[name] = base64.b64decode(data)
     return res
+
+
+# ---- installazione di pacchetti -----------------------------------------------------------
+
+def install_command(package):
+    """Comando non interattivo per installare un pacchetto con il gestore del sistema, o None.
+    PackageKit (pkcon) è il più generico e si integra con polkit; altrimenti il gestore nativo."""
+    if shutil.which('pkcon'): return ['pkcon', '-y', 'install', package]
+    for exe, cmd in (('apt-get', ['apt-get', 'install', '-y', package]),
+                     ('dnf', ['dnf', 'install', '-y', package]),
+                     ('zypper', ['zypper', '--non-interactive', 'install', package]),
+                     ('pacman', ['pacman', '-S', '--noconfirm', '--needed', package]),
+                     ('apk', ['apk', 'add', package]),
+                     ('xbps-install', ['xbps-install', '-y', package]),
+                     ('emerge', None)):
+        if shutil.which(exe): return cmd
+    return None
+
+
+def install_package(package, gui=True):
+    cmd = install_command(package)
+    if not cmd: raise RuntimeError(_('Gestore pacchetti non riconosciuto'))
+    if cmd[0] == 'pkcon':          # PackageKit chiede da solo l'autorizzazione via polkit
+        r = subprocess.run(cmd, capture_output=True, env=_clean_env())
+        if r.returncode != 0:
+            out = (r.stderr or r.stdout or b'').decode(errors='replace').strip().splitlines()
+            raise RuntimeError(out[-1] if out else 'pkcon')
+        return True
+    exe = shutil.which(cmd[0]); cmd = [exe] + cmd[1:]
+    if cmd[0].endswith('apt-get'):
+        cmd = ['/usr/bin/env', 'DEBIAN_FRONTEND=noninteractive'] + cmd
+    run(cmd, gui=gui)
+    return True
