@@ -67,5 +67,8 @@ chmod +x "$APPDIR/AppRun"
 
 echo "==> AppImage"
 OUT="$DIST/BIOS-Inspector-$VERSION-x86_64.AppImage"
-ARCH=x86_64 ./appimagetool --no-appstream "$APPDIR" "$OUT" >/dev/null 2>&1 || ARCH=x86_64 ./appimagetool --no-appstream "$APPDIR" "$OUT"
+# file temporaneo + rename: funziona anche se l'AppImage precedente è aperta
+rm -f "$OUT.tmp"
+ARCH=x86_64 ./appimagetool --no-appstream "$APPDIR" "$OUT.tmp" >/dev/null 2>&1 || ARCH=x86_64 ./appimagetool --no-appstream "$APPDIR" "$OUT.tmp"
+mv -f "$OUT.tmp" "$OUT"
 echo "Creato: $OUT ($(du -h "$OUT" | cut -f1))"
