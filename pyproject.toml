@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bios-inspector"
+version = "1.0.0"
+description = "Read every UEFI BIOS setup option (hidden ones included) with current values, a BIOS-like navigator and configuration snapshots. Read-only."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Vincenzo Calendini" }]
+requires-python = ">=3.10"
+dependencies = []   # GUI: PyGObject + GTK 4 + libadwaita from the distribution packages
+classifiers = [
+  "Operating System :: POSIX :: Linux",
+  "Environment :: X11 Applications :: GTK",
+  "Topic :: System :: Hardware",
+  "License :: OSI Approved :: MIT License",
+]
+
+[project.urls]
+Homepage = "https://github.com/vincalkr/bios-inspector"
+Issues = "https://github.com/vincalkr/bios-inspector/issues"
+
+[project.scripts]
+bios-inspector-cli = "bios_inspector.cli:main"
+
+[project.gui-scripts]
+bios-inspector = "bios_inspector.gui.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bios_inspector = ["templates/*.html", "locales/*.json", "gui/*.css"]

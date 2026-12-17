@@ -1,0 +1,9 @@
+# Dati locali: firmware del produttore, strumenti scaricati, istantanee personali
+# Local data: vendor firmware, downloaded tools, personal snapshots
+data/
+report.html
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
