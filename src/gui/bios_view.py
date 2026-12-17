@@ -1,6 +1,6 @@
 """Vista "BIOS": naviga il setup come nell'interfaccia reale (schede, sottomenu, ordine delle voci)
 con il valore attuale accanto a ogni opzione e il pannello di aiuto a destra."""
-from gi.repository import Gtk, GLib, Pango
+from gi.repository import Adw, Gtk, GLib, Pango
 
 from model import label
 from i18n import _
@@ -15,23 +15,26 @@ class BiosView(Gtk.Box):
         self.fs_other = {}
 
         # schede
-        self.tabs = Gtk.Box(spacing=4)
-        tabs_sc = Gtk.ScrolledWindow(child=self.tabs, vscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True,
-                                     propagate_natural_height=True)
+        # schede: vanno a capo su più righe invece di scorrere (niente barra sopra i nomi)
+        self.tabs = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=False, hexpand=True,
+                                max_children_per_line=40, min_children_per_line=1,
+                                column_spacing=4, row_spacing=4, valign=Gtk.Align.START)
         self.t_hidden = Gtk.ToggleButton(label=_('Mostra nascoste'), css_classes=['flat'],
                                          tooltip_text=_('Mostra anche le voci con SuppressIf (non visibili nel menu reale in condizioni normali)'))
         self.t_other = Gtk.ToggleButton(label=_('Solo questa CPU'), active=True, css_classes=['flat'],
                                         tooltip_text=_('Nasconde i menu AMD pensati per altre famiglie di CPU'))
         for t in (self.t_hidden, self.t_other): t.connect('toggled', lambda *_: self._render())
         bar = Gtk.Box(spacing=6, css_classes=['bios-tabs'])
-        bar.append(tabs_sc); bar.append(self.t_other); bar.append(self.t_hidden)
+        bar.append(self.tabs)   # le schede hanno la riga tutta per sé (evita cicli di layout con il wrap)
 
         # percorso
         self.back = Gtk.Button(icon_name='go-previous-symbolic', css_classes=['flat'], tooltip_text=_('Indietro (Esc)'))
         self.back.connect('clicked', lambda *_: self.go_back())
         self.crumbs = Gtk.Box(spacing=0)
         cbar = Gtk.Box(spacing=6, css_classes=['bios-crumbs'])
-        cbar.append(self.back); cbar.append(self.crumbs)
+        filters = Gtk.Box(css_classes=['linked', 'bios-filters'], valign=Gtk.Align.CENTER, halign=Gtk.Align.END, hexpand=True)
+        filters.append(self.t_other); filters.append(self.t_hidden)
+        cbar.append(self.back); cbar.append(self.crumbs); cbar.append(filters)
 
         # voci + aiuto
         self.list = Gtk.ListBox(css_classes=['bios-list'], selection_mode=Gtk.SelectionMode.SINGLE,
@@ -66,7 +69,7 @@ class BiosView(Gtk.Box):
         for key, fs in menu.formsets.items():
             qs = [e['item'] for f in fs['forms'].values() for e in f['entries'] if e['type'] == 'q']
             self.fs_other[key] = bool(qs) and all(q.get('other') for q in qs)
-        while (c := self.tabs.get_first_child()): self.tabs.remove(c)
+        self.tabs.remove_all()
         self.tab_buttons, group = [], None
         for e, target in menu.tabs() + [(dict(name=_('Altri menu'), conds=[]), ORPHANS)]:
             if not target: continue

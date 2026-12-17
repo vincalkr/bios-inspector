@@ -12,6 +12,8 @@
 .bios-tabs { background-color: #13284a; padding: 4px 8px; }
 .bios-tabs button { color: #9fb3d6; border-radius: 4px; padding: 4px 12px; font-weight: bold; }
 .bios-tabs button:checked { background-color: #2f5fa8; color: #ffffff; }
+.bios-filters button { font-weight: normal; border: 1px solid #2f4f80; }
+.bios-filters button:checked { background-color: #23406e; color: #ffffff; }
 .bios-crumbs { padding: 6px 12px; background-color: #0f2140; }
 .bios-crumbs button { color: #8fb4ff; padding: 2px 6px; min-height: 0; }
 .bios-crumbs .sep { color: #5d7398; }
