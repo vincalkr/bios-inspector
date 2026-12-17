@@ -158,9 +158,7 @@ class BiosView(Gtk.Box):
         first = to_select or next((r for r in self._rows() if r.get_selectable()), None)
         if first:
             self.list.select_row(first)
-            if to_select:
-                self._scroll_tries = 0
-                GLib.timeout_add(40, self._scroll_to, to_select)
+            if to_select: self._scroll_when_ready(to_select)
         else:
             self._help(None)
         if not to_select: self.list.grab_focus()
@@ -169,23 +167,43 @@ class BiosView(Gtk.Box):
         c = self.list.get_first_child()
         while c: yield c; c = c.get_next_sibling()
 
-    def _scroll_to(self, row):
-        """Porta la riga al centro della vista. Aspetta che GTK abbia disposto la lista
-        (altrimenti le coordinate sono sbagliate), poi la evidenzia per un momento."""
-        if row.get_parent() is not self.list: return False          # pagina cambiata nel frattempo
+    def _scroll_when_ready(self, row):
+        """Scorre fino alla riga quando la lista è visibile e la sua disposizione è stabile.
+        Si controlla a ogni fotogramma (tick callback), non con un numero fisso di tentativi:
+        al primo "Mostra nel BIOS" la vista è appena comparsa e le righe non hanno ancora posizione."""
+        self._pending, self._last_layout, self._stable, self._frames, self._settle_until = row, None, 0, 0, 0
+        if not getattr(self, '_ticking', False):
+            self._ticking = True
+            self.list.add_tick_callback(self._scroll_tick)
+
+    def _scroll_tick(self, _widget, _clock):
+        row = self._pending
+        self._frames += 1
+        if row is None or row.get_parent() is not self.list or self._frames > 600:   # ~10 s: rinuncia
+            self._ticking = False; return GLib.SOURCE_REMOVE
         adj = self.list_sc.get_vadjustment()
         ok, rect = row.compute_bounds(self.list)
-        self._scroll_tries += 1
-        if (not ok or adj.get_upper() <= adj.get_page_size() and rect.get_y() > adj.get_page_size()
-                or row.get_allocated_height() == 0) and self._scroll_tries < 25:
-            return True                                              # layout non ancora pronto: riprova
-        if ok:
-            target = rect.get_y() - (adj.get_page_size() - rect.get_height()) / 2
-            adj.set_value(max(adj.get_lower(), min(target, adj.get_upper() - adj.get_page_size())))
-        row.grab_focus()
-        row.add_css_class('bios-found')
-        GLib.timeout_add(1500, lambda: row.remove_css_class('bios-found') or False)
-        return False
+        if not self.list.get_mapped() or not ok or rect.get_height() <= 0 or adj.get_page_size() <= 0:
+            return GLib.SOURCE_CONTINUE
+        layout = (round(rect.get_y()), round(adj.get_upper()), round(adj.get_page_size()))
+        self._stable = self._stable + 1 if layout == self._last_layout else 0
+        self._last_layout = layout
+        if self._stable < 2:                       # aspetta 3 fotogrammi uguali
+            return GLib.SOURCE_CONTINUE
+        target = rect.get_y() - (adj.get_page_size() - rect.get_height()) / 2
+        target = max(adj.get_lower(), min(target, adj.get_upper() - adj.get_page_size()))
+        if abs(adj.get_value() - target) > 1:
+            adj.set_value(target)
+        if not row.has_css_class('bios-found'):     # primo posizionamento: focus ed evidenziazione
+            row.grab_focus()
+            row.add_css_class('bios-found')
+            GLib.timeout_add(2500, lambda: row.remove_css_class('bios-found') or False)
+            self._settle_until = self._frames + 60  # per ~1 s ricentra se la disposizione cambia ancora
+        if self._frames < self._settle_until:
+            self._stable = 2                        # resta attivo e ricalcola al prossimo fotogramma
+            return GLib.SOURCE_CONTINUE
+        self._pending, self._ticking = None, False
+        return GLib.SOURCE_REMOVE
 
     def _jump(self, ref):
         path = [r for _, r in self.menu.path(ref)] if ref != ORPHANS else []

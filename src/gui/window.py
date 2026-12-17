@@ -191,8 +191,10 @@ class Window(Adw.ApplicationWindow):
         self.wtitle.set_subtitle(vi['board'])
 
     def show_in_bios(self, item):
-        if self.bios.show_item(item): self.views.set_visible_child_name('bios')
-        else: self.toast(_('Questa opzione non compare in nessuna pagina del menu'))
+        if not self.menu or not self.menu.locate(item):
+            self.toast(_('Questa opzione non compare in nessuna pagina del menu')); return
+        self.views.set_visible_child_name('bios')   # prima rendi visibile la vista, poi apri la pagina
+        self.bios.show_item(item)
 
     # ---- sorgenti del BIOS ----------------------------------------------------------------------
     def _extract(self, get_path, msg):
