@@ -83,15 +83,25 @@ def find_rom(path):
     return scored[0][1]
 
 
-def dump_flash(dest, elevate='sudo'):
-    """Legge (solo lettura) la flash del BIOS con flashrom. Richiede root."""
+def dump_flash(dest, gui=True):
+    """Legge (solo lettura) la flash del BIOS con flashrom, chiedendo l'autorizzazione di amministratore
+    nel modo nativo del desktop (polkit) o con sudo da terminale."""
+    import privileged
     if not shutil.which('flashrom'):
         raise RuntimeError(_('flashrom non installato (sudo apt install flashrom)'))
     log(_('lettura della flash con flashrom…'))
-    r = subprocess.run([elevate, 'flashrom', '-p', 'internal', '-r', dest], capture_output=True, text=True)
-    if r.returncode != 0 or not os.path.exists(dest):
-        last = ((r.stderr or r.stdout or '').strip().splitlines() or [''])[-1]
+    if os.path.exists(dest): os.remove(dest)
+    owner = f'{os.getuid()}:{os.getgid()}'
+    try:
+        privileged.run(['/bin/sh', '-c', 'flashrom -p internal -r "$1" >&2 && chown "$2" "$1"',
+                        'sh', dest, owner], gui=gui)
+    except (privileged.AuthCancelled, privileged.NoAuthAgent):
+        raise
+    except RuntimeError as e:
+        last = (str(e).strip().splitlines() or [''])[-1]
         raise RuntimeError(_('flashrom non è riuscito a leggere la flash (spesso è protetta dal chipset): {e}').format(e=last))
+    if not os.path.exists(dest):
+        raise RuntimeError(_('flashrom non ha prodotto il file'))
     return dest
 
 

@@ -63,7 +63,6 @@
  "Codice scheda": "Board code",
  "Versione": "Version",
  "Leggi il BIOS dalla flash": "Read the BIOS from flash",
- "Usa flashrom in sola lettura per copiare il firmware dalla memoria della scheda. Serve la password di amministratore. Su molte schede moderne la lettura è bloccata dal chipset: in quel caso usa il file del produttore.": "Uses flashrom in read-only mode to copy the firmware from the board's flash chip. The administrator password is required. On many modern boards reading is blocked by the chipset: in that case use the manufacturer's file.",
  "Lettura della flash…": "Reading flash…",
  "Esporta report HTML": "Export HTML report",
  "Rileggi i valori attuali (Ctrl+R)": "Reload current values (Ctrl+R)",
@@ -116,5 +115,17 @@
  "Variabile: {v}-{g}  offset 0x{o:X}  ({s} byte)": "Variable: {v}-{g}  offset 0x{o:X}  ({s} bytes)",
  "valore {v}": "value {v}",
  "Valore attuale: {cur}   ·   Default: {d}   ·   Tipo: {k}": "Current value: {cur}   ·   Default: {d}   ·   Type: {k}",
- "   ·   Intervallo: {a}–{b}": "   ·   Range: {a}–{b}"
+ "   ·   Intervallo: {a}–{b}": "   ·   Range: {a}–{b}",
+ "Nessun agente di autenticazione (polkit) attivo per chiedere la password di amministratore. Installa e avvia un agente per il tuo desktop (es. {a}) oppure usa la riga di comando con sudo.": "No authentication agent (polkit) is running to ask for the administrator password. Install and start an agent for your desktop (e.g. {a}) or use the command line with sudo.",
+ "Autorizzazione annullata": "Authorization cancelled",
+ "flashrom non ha prodotto il file": "flashrom did not produce the file",
+ "Attenzione: variabili non leggibili: {n}. Alcuni valori mancano.": "Warning: unreadable variables: {n}. Some values are missing.",
+ "Variabili del setup leggibili solo da root: {n}. Leggerle con sudo? [S/n] ": "Setup variables readable only by root: {n}. Read them with sudo? [Y/n] ",
+ "In attesa dell'autorizzazione…": "Waiting for authorization…",
+ "Autorizza…": "Authorize…",
+ "Variabili protette lette": "Protected variables read",
+ "Usa flashrom in sola lettura per copiare il firmware dalla memoria della scheda. Il sistema chiederà la password di amministratore con il suo dialogo. Su molte schede moderne la lettura è bloccata dal chipset: in quel caso usa il file del produttore.": "Uses flashrom in read-only mode to copy the firmware from the board's flash chip. The system will ask for the administrator password with its own dialog. On many modern boards reading is blocked by the chipset: in that case use the manufacturer's file.",
+ "OK": "OK",
+ "Variabili del setup leggibili solo dall'amministratore: {n}. Alcuni valori mancano.": "Setup variables readable only by the administrator: {n}. Some values are missing.",
+ "Impossibile chiedere la password": "Cannot ask for the password"
 }

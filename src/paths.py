@@ -16,5 +16,5 @@ IFR_DIR = os.path.join(DATA_DIR, 'ifr')        # menu decodificati dal firmware
 TOOLS_DIR = os.path.join(DATA_DIR, 'tools')    # uefiextract, ifrextractor (scaricati al primo uso)
 BUNDLED_TOOLS_DIR = os.path.join(PKG_DIR, 'tools')  # strumenti inclusi nel binario, se presenti
 WORK_DIR = os.path.join(DATA_DIR, 'work')      # download e file temporanei
-EFIVARS_DIR = '/sys/firmware/efi/efivars'
+EFIVARS_DIR = os.environ.get('BIOS_INSPECTOR_EFIVARS') or '/sys/firmware/efi/efivars'
 TEMPLATES_DIR = os.path.join(PKG_DIR, 'templates')

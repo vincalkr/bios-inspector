@@ -64,7 +64,24 @@ All'AppImage basta una distribuzione Linux x86-64 abbastanza recente. Per l'avvi
   ```
 - Facoltativi: `7z` (per scompattare gli `.exe` dei produttori), `flashrom` (per leggere direttamente la flash)
 
-Non serve `sudo`: le variabili del setup sono leggibili da un utente normale.
+Per l'uso normale non serve `sudo`: le variabili del setup sono leggibili da un utente normale.
+
+### Permessi di amministratore
+
+Alcune operazioni richiedono root: la lettura della flash con `flashrom` e, su alcune distribuzioni, la lettura di variabili del setup non accessibili a tutti. In questi casi l'app chiede la password con il dialogo del desktop, tramite **polkit** (`pkexec`). Non ti chiede mai di scrivere la password dentro l'app.
+
+| Desktop | Chi mostra il dialogo |
+|---|---|
+| GNOME | GNOME Shell (integrato) |
+| KDE Plasma | `polkit-kde-agent-1` |
+| Cinnamon, MATE, Budgie | integrato / `mate-polkit` / `budgie-polkit` |
+| XFCE | `xfce-polkit` o `polkit-gnome` |
+| LXQt | `lxqt-policykit` |
+| Sway, Hyprland, altri window manager | un agente da avviare a mano (`polkit-gnome`, `hyprpolkitagent`, `lxqt-policykit`…) |
+
+Se `pkexec` non trova un agente, l'app prova le alternative del desktop (`kdesu`, `lxqt-sudo`) e `run0` di systemd. Se nessuna funziona, spiega quale agente installare. Da riga di comando usa `sudo`. Come root girano solo comandi di sistema (`flashrom`, `base64`), mai il codice dell'app.
+
+Se alcune variabili del setup non sono leggibili, un avviso indica quante sono e offre il pulsante **Autorizza…**. I valori letti così restano in memoria solo per la sessione. Finché mancano delle variabili l'app non salva istantanee automatiche, così non ne registra mai una incompleta.
 
 Con l'avvio dai sorgenti, al primo utilizzo l'app scarica [UEFIExtract](https://github.com/LongSoft/UEFITool) e [IFRExtractor-RS](https://github.com/LongSoft/IFRExtractor-RS) in `data/tools/`.
 
@@ -153,6 +170,7 @@ bios-inspector/
 │   ├── ifr.py              parser IFR: opzioni e struttura dei menu
 │   ├── menu.py             albero dei menu: schede, pagine, collegamenti, percorsi, "mostra nel BIOS"
 │   ├── efivars.py          lettura delle variabili EFI
+│   ├── privileged.py       accesso come root tramite polkit/pkexec (o sudo)
 │   ├── model.py            unisce IFR e valori attuali
 │   ├── snapshot.py         istantanee e confronto
 │   ├── system.py           DMI, CPU, variante dei menu AMD

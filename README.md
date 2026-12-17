@@ -64,7 +64,24 @@ The AppImage only needs a reasonably recent x86-64 Linux distribution. To run fr
   ```
 - Optional: `7z` (unpacks vendor `.exe` files), `flashrom` (direct flash read)
 
-`sudo` is not needed: setup variables are readable by a normal user.
+`sudo` is not needed for normal use: setup variables are readable by a normal user.
+
+### Administrator access
+
+Some operations need root: reading the flash chip with `flashrom`, and on some distributions reading setup variables that are not world-readable. In those cases the app asks for the password with the desktop's own dialog through **polkit** (`pkexec`). It never asks you to type the password into the app.
+
+| Desktop | Who shows the dialog |
+|---|---|
+| GNOME | GNOME Shell (built in) |
+| KDE Plasma | `polkit-kde-agent-1` |
+| Cinnamon, MATE, Budgie | built in / `mate-polkit` / `budgie-polkit` |
+| XFCE | `xfce-polkit` or `polkit-gnome` |
+| LXQt | `lxqt-policykit` |
+| Sway, Hyprland, other WMs | an agent you start yourself (`polkit-gnome`, `hyprpolkitagent`, `lxqt-policykit`…) |
+
+If `pkexec` finds no agent, the app tries the desktop's alternatives (`kdesu`, `lxqt-sudo`) and `run0` from systemd. If none works, it explains which agent to install. From the command line it uses `sudo`. Only system commands (`flashrom`, `base64`) run as root, never the app's own code.
+
+When some setup variables can't be read, a banner shows how many are affected and offers an **Authorize…** button. Values read this way are kept in memory for the session only. While variables are missing, the app doesn't take automatic snapshots, so it never saves an incomplete one.
 
 When running from source, on first use the app downloads [UEFIExtract](https://github.com/LongSoft/UEFITool) and [IFRExtractor-RS](https://github.com/LongSoft/IFRExtractor-RS) into `data/tools/`.
 
@@ -153,6 +170,7 @@ bios-inspector/
 │   ├── ifr.py              IFR parser: options and menu structure
 │   ├── menu.py             menu tree: tabs, pages, links, paths, "show in BIOS"
 │   ├── efivars.py          EFI variable reader
+│   ├── privileged.py       root access through polkit/pkexec (or sudo)
 │   ├── model.py            joins IFR and current values
 │   ├── snapshot.py         snapshots and comparison
 │   ├── system.py           DMI, CPU, AMD menu variant

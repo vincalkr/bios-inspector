@@ -1,7 +1,7 @@
 """Unisce menu IFR e variabili EFI nel modello dati usato da GUI, CLI e report."""
 import datetime, os
 
-from efivars import load_vars
+from efivars import load_vars, unreadable
 from ifr import parse_ifr, pick_ifr_files
 from menu import build_menu
 from paths import EFIVARS_DIR, IFR_DIR
@@ -33,7 +33,9 @@ def collect(ifr_dir=IFR_DIR, efivars=EFIVARS_DIR):
         seen.add(key)
         rows.append(it)
     dmi = read_dmi()
-    meta = dict(dmi=dmi, cpu=cpu_info()['name'], variant=variant, vendor=vendor_info(dmi),
+    needed = {(it['var'], it['guid']) for it in items if it['var']}
+    locked = unreadable(needed, efivars)          # variabili che richiedono root (raro)
+    meta = dict(dmi=dmi, cpu=cpu_info()['name'], variant=variant, vendor=vendor_info(dmi), locked=locked,
                 generated=datetime.datetime.now().strftime('%Y-%m-%d %H:%M'))
     return meta, rows, build_menu(formsets)
 

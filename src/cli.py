@@ -14,6 +14,7 @@ Istantanee della configurazione (per confronti dopo un reset del BIOS):
 """
 import argparse, os
 
+from i18n import _
 import firmware, ifr, model, report, snapshot, vendors
 from paths import EFIVARS_DIR, IFR_DIR, PROJECT_DIR, WORK_DIR
 from system import read_dmi, cpu_info, cpu_variant
@@ -55,7 +56,7 @@ def main():
         a.bios = vendors.download(vi, a.download or None)
     elif a.flash:
         os.makedirs(WORK_DIR, exist_ok=True)
-        a.bios = firmware.dump_flash(os.path.join(WORK_DIR, 'flash.bin'))
+        a.bios = firmware.dump_flash(os.path.join(WORK_DIR, 'flash.bin'), gui=False)
     if a.bios:
         firmware.extract(a.bios, a.ifr)
     if not ifr.has_ifr(a.ifr):
@@ -65,6 +66,14 @@ def main():
             print(f"{s['created']}  BIOS {s['bios_version']:<6} {len(s['settings']):>5} opzioni  {s.get('note') or ''}\n    {p}")
         return
     meta, rows, menu = model.collect(a.ifr, a.efivars)
+    if meta.get('locked'):
+        import sys, efivars
+        n = len(meta['locked'])
+        if sys.stdin.isatty() and input(_('Variabili del setup leggibili solo da root: {n}. Leggerle con sudo? [S/n] ').format(n=n)).strip().lower() in ('', 's', 'si', 'sì', 'y', 'yes'):
+            efivars.read_as_root(meta['locked'], gui=False)
+            meta, rows, menu = model.collect(a.ifr, a.efivars)
+        else:
+            print(_('Attenzione: variabili non leggibili: {n}. Alcuni valori mancano.').format(n=n))
     if a.snapshot is not None:
         print('salvata:', snapshot.save(snapshot.build(meta, rows, menu, a.efivars, note=a.snapshot)))
         return

@@ -27,7 +27,7 @@ bios-inspector = "main:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
-py-modules = ["main", "cli", "efivars", "firmware", "i18n", "ifr", "menu", "model", "paths",
+py-modules = ["main", "cli", "efivars", "firmware", "i18n", "ifr", "menu", "model", "paths", "privileged",
               "report", "snapshot", "system", "util", "vendors", "version"]
 packages = ["gui"]
 

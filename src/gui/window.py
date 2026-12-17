@@ -64,6 +64,9 @@ class Window(Adw.ApplicationWindow):
 
         tv = Adw.ToolbarView(content=self.stack)
         tv.add_top_bar(hb)
+        self.banner = Adw.Banner(button_label=_('Autorizza…'), revealed=False)
+        self.banner.connect('button-clicked', lambda *_a: self.authorize_vars())
+        tv.add_top_bar(self.banner)
         self.info_bar = Gtk.Label(xalign=0, css_classes=['dim-label', 'caption'], margin_start=12, margin_end=12,
                                   margin_top=4, margin_bottom=4, ellipsize=3)
         tv.add_bottom_bar(self.info_bar)
@@ -110,9 +113,34 @@ class Window(Adw.ApplicationWindow):
 
         def finish(res, err):
             self.busy = False; self.spinner.set_visible(False)
-            if err: self.toast(_('Errore: {e}').format(e=err)); self._update_info()
+            if err: self._error(err); self._update_info()
             else: done(res)
         threading.Thread(target=worker, daemon=True).start()
+
+    def _error(self, err):
+        import privileged
+        if isinstance(err, privileged.AuthCancelled):
+            self.toast(_('Autorizzazione annullata'))
+        elif isinstance(err, privileged.NoAuthAgent):
+            dlg = Adw.AlertDialog(heading=_('Impossibile chiedere la password'), body=str(err))
+            dlg.add_response('ok', _('OK')); dlg.present(self)
+        else:
+            self.toast(_('Errore: {e}').format(e=err))
+
+    def authorize_vars(self):
+        """Legge con autorizzazione (dialogo polkit del desktop) le variabili protette, poi ricarica."""
+        import efivars
+        locked = self.meta.get('locked') or []
+        if not locked: return
+
+        def work():
+            efivars.read_as_root(locked, gui=True)
+            meta, rows, menu = model.collect()
+            return meta, rows, menu, (snapshot.auto_snapshot(meta, rows, menu) if not meta['locked'] else (None, []))
+
+        def done(res):
+            self._loaded(res); self.toast(_('Variabili protette lette'))
+        self.run_bg(work, done, _('In attesa dell\'autorizzazione…'))
 
     # ---- caricamento -------------------------------------------------------------------------
     def reload(self, first=False):
@@ -121,7 +149,8 @@ class Window(Adw.ApplicationWindow):
 
         def work():
             meta, rows, menu = model.collect()
-            auto = snapshot.auto_snapshot(meta, rows, menu)  # salva se la configurazione è cambiata
+            # istantanea automatica solo se tutte le variabili sono leggibili (altrimenti sarebbe incompleta)
+            auto = (snapshot.auto_snapshot(meta, rows, menu) if not meta['locked'] else (None, []))
             return meta, rows, menu, auto
         self.run_bg(work, self._loaded, _('Lettura variabili EFI…'))
 
@@ -130,6 +159,10 @@ class Window(Adw.ApplicationWindow):
         for v in (self.options, self.bios, self.snaps): v.set_data(self.meta, self.rows, self.menu)
         self.stack.set_visible_child_name('main')
         self._update_info()
+        locked = self.meta.get('locked') or []
+        self.banner.set_title(_('Variabili del setup leggibili solo dall\'amministratore: {n}. Alcuni valori mancano.')
+                              .format(n=len(locked)))
+        self.banner.set_revealed(bool(locked))
         relevant = [d for d in diffs if not d['other']]
         if auto_path and relevant:
             prev = snapshot.list_snapshots()
@@ -161,7 +194,7 @@ class Window(Adw.ApplicationWindow):
         def work():
             firmware.extract(get_path())
             meta, rows, menu = model.collect()
-            return meta, rows, menu, snapshot.auto_snapshot(meta, rows, menu)
+            return meta, rows, menu, (snapshot.auto_snapshot(meta, rows, menu) if not meta['locked'] else (None, []))
 
         def done(res):
             self._loaded(res); self.toast(_('BIOS estratto: dati aggiornati'))
@@ -205,15 +238,15 @@ class Window(Adw.ApplicationWindow):
     def on_flash(self):
         dlg = Adw.AlertDialog(heading=_('Leggi il BIOS dalla flash'),
                               body=_('Usa flashrom in sola lettura per copiare il firmware dalla memoria della scheda. '
-                                   'Serve la password di amministratore. Su molte schede moderne la lettura è bloccata '
-                                   'dal chipset: in quel caso usa il file del produttore.'))
+                                   'Il sistema chiederà la password di amministratore con il suo dialogo. Su molte schede '
+                                   'moderne la lettura è bloccata dal chipset: in quel caso usa il file del produttore.'))
         dlg.add_response('cancel', _('Annulla')); dlg.add_response('ok', _('Leggi'))
         dlg.set_response_appearance('ok', Adw.ResponseAppearance.SUGGESTED)
 
         def resp(_d, r):
             if r != 'ok': return
             os.makedirs(WORK_DIR, exist_ok=True)
-            self._extract(lambda: firmware.dump_flash(os.path.join(WORK_DIR, 'flash.bin'), elevate='pkexec'),
+            self._extract(lambda: firmware.dump_flash(os.path.join(WORK_DIR, 'flash.bin'), gui=True),
                           _('Lettura della flash…'))
         dlg.connect('response', resp); dlg.present(self)
 
