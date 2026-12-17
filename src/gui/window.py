@@ -124,6 +124,8 @@ class Window(Adw.ApplicationWindow):
         import privileged
         if isinstance(err, privileged.AuthCancelled):
             self.toast(_('Autorizzazione annullata'))
+        elif isinstance(err, firmware.FlashError):
+            self._flash_failed(err)
         elif isinstance(err, privileged.NoAuthAgent):
             dlg = Adw.AlertDialog(heading=_('Impossibile chiedere la password'), body=str(err))
             dlg.add_response('ok', _('OK')); dlg.present(self)
@@ -255,6 +257,25 @@ class Window(Adw.ApplicationWindow):
             self._extract(lambda: firmware.dump_flash(os.path.join(WORK_DIR, 'flash.bin'), gui=True),
                           _('Lettura della flash…'))
         dlg.connect('response', resp); dlg.present(self)
+
+    def _flash_failed(self, err):
+        """Lettura della flash fallita: spiega il motivo e propone l'alternativa giusta per il produttore."""
+        vi = self.meta.get('vendor') if self.meta else vendors.vendor_info(read_dmi())
+        dlg = Adw.AlertDialog(heading=_('Impossibile leggere la flash'),
+                              body=str(err) + '\n\n' + _('Puoi ottenere lo stesso firmware dal file del produttore '
+                                                          '(stessa versione installata).'))
+        dlg.add_response('close', _('Chiudi'))
+        dlg.add_response('import', _('Importa BIOS…'))
+        if vendors.can_download(vi):
+            dlg.add_response('download', _('Scarica dal produttore…'))
+            dlg.set_response_appearance('download', Adw.ResponseAppearance.SUGGESTED)
+            dlg.set_default_response('download')
+        else:
+            dlg.set_response_appearance('import', Adw.ResponseAppearance.SUGGESTED)
+            dlg.set_default_response('import')
+        dlg.connect('response', lambda _d, r: self.on_download() if r == 'download'
+                    else (self.on_import() if r == 'import' else None))
+        dlg.present(self)
 
     def _offer_flashrom_install(self):
         import privileged

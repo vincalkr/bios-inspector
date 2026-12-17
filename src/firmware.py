@@ -83,6 +83,33 @@ def find_rom(path):
     return scored[0][1]
 
 
+class FlashError(RuntimeError):
+    """Lettura della flash non riuscita; `kind` dice perché (crash, unsupported, locked, notfound, other)."""
+    def __init__(self, kind, detail):
+        self.kind, self.detail = kind, detail
+        super().__init__(flash_error_text(kind, detail))
+
+
+def flash_error_text(kind, detail=''):
+    msg = {
+        'crash': _('flashrom si è chiuso in modo anomalo su questa scheda: il controller della flash '
+                   '(frequente sulle schede AMD recenti, es. AM5) non è supportato dalla versione installata.'),
+        'unsupported': _('flashrom non supporta il chipset o il controller della flash di questa scheda.'),
+        'locked': _('La flash è protetta in lettura dal firmware o dal chipset.'),
+        'notfound': _('flashrom non ha trovato il chip della flash.'),
+    }.get(kind, _('flashrom non è riuscito a leggere la flash.'))
+    return msg + (f'\n\n{detail}' if detail else '')
+
+
+def _classify_flash_error(text):
+    t = text.lower()
+    if 'segmentation fault' in t or 'core dumped' in t or 'illegal instruction' in t: return 'crash'
+    if 'not supported' in t or 'unsupported' in t or 'unknown chipset' in t or 'no supported' in t: return 'unsupported'
+    if 'locked' in t or 'read-protected' in t or 'protected' in t or 'denied' in t: return 'locked'
+    if 'no eeprom/flash device found' in t or 'no flash chip' in t: return 'notfound'
+    return 'other'
+
+
 def dump_flash(dest, gui=True):
     """Legge (solo lettura) la flash del BIOS con flashrom, chiedendo l'autorizzazione di amministratore
     nel modo nativo del desktop (polkit) o con sudo da terminale."""
@@ -98,10 +125,11 @@ def dump_flash(dest, gui=True):
     except (privileged.AuthCancelled, privileged.NoAuthAgent):
         raise
     except RuntimeError as e:
-        last = (str(e).strip().splitlines() or [''])[-1]
-        raise RuntimeError(_('flashrom non è riuscito a leggere la flash (spesso è protetta dal chipset): {e}').format(e=last))
-    if not os.path.exists(dest):
-        raise RuntimeError(_('flashrom non ha prodotto il file'))
+        text = str(e).strip()
+        last = (text.splitlines() or [''])[-1]
+        raise FlashError(_classify_flash_error(text), last)
+    if not os.path.exists(dest) or os.path.getsize(dest) == 0:
+        raise FlashError('other', _('flashrom non ha prodotto il file'))
     return dest
 
 

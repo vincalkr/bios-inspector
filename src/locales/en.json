@@ -7,7 +7,6 @@
  "Nessun menu (IFR) trovato nel firmware: formato non supportato": "No setup menus (IFR) found in the firmware: unsupported format",
  "immagine firmware: {f}": "firmware image: {f}",
  "IFR estratto da {n} moduli: {m}": "IFR extracted from {n} modules: {m}",
- "flashrom non è riuscito a leggere la flash (spesso è protetta dal chipset): {e}": "flashrom could not read the flash (it is often locked by the chipset): {e}",
  "Annulla": "Cancel",
  "Salva": "Save",
  "la configurazione attuale": "the current configuration",
@@ -135,5 +134,13 @@
  "Installalo con il gestore pacchetti della tua distribuzione, poi riprova.": "Install it with your distribution's package manager, then try again.",
  "flashrom installato": "flashrom installed",
  "Installazione di flashrom…": "Installing flashrom…",
- "Gestore pacchetti non riconosciuto": "Package manager not recognised"
+ "Gestore pacchetti non riconosciuto": "Package manager not recognised",
+ "flashrom si è chiuso in modo anomalo su questa scheda: il controller della flash (frequente sulle schede AMD recenti, es. AM5) non è supportato dalla versione installata.": "flashrom crashed on this board: its flash controller (common on recent AMD boards, e.g. AM5) is not supported by the installed version.",
+ "flashrom non supporta il chipset o il controller della flash di questa scheda.": "flashrom does not support this board's chipset or flash controller.",
+ "La flash è protetta in lettura dal firmware o dal chipset.": "The flash is read-protected by the firmware or the chipset.",
+ "flashrom non ha trovato il chip della flash.": "flashrom could not find the flash chip.",
+ "flashrom non è riuscito a leggere la flash.": "flashrom could not read the flash.",
+ "Impossibile leggere la flash": "Cannot read the flash",
+ "Puoi ottenere lo stesso firmware dal file del produttore (stessa versione installata).": "You can get the same firmware from the manufacturer's file (same version as installed).",
+ "Chiudi": "Close"
 }
