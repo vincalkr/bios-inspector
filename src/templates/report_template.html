@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>BIOS Inspector</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#fafaf9;--fg:#1c1917;--mut:#78716c;--line:#e7e5e4;--card:#fff;--acc:#2563eb;--chg:#b45309;--chgbg:#fef3c7;--hid:#7c3aed;--hidbg:#ede9fe}
+@media(prefers-color-scheme:dark){:root{--bg:#161514;--fg:#e7e5e4;--mut:#a8a29e;--line:#2e2b29;--card:#1e1c1b;--acc:#60a5fa;--chg:#fbbf24;--chgbg:#3a2a0a;--hid:#c4b5fd;--hidbg:#2a2340}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:20px 24px 8px}h1{margin:0 0 4px;font-size:20px}.meta{color:var(--mut);font-size:13px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.stat span{color:var(--mut);font-size:12px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 24px;border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search],select{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);font:inherit}input[type=search]{width:280px}
+label{color:var(--mut);font-size:13px;display:flex;gap:5px;align-items:center;cursor:pointer}
+.count{margin-left:auto;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+main{padding:0 24px 40px}table{width:100%;border-collapse:collapse;margin-top:8px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.grp td{background:var(--card);font-weight:600;padding-top:14px;color:var(--acc)}
+.name{font-weight:500}.help{color:var(--mut);font-size:12px;max-width:520px}
+.val{font-weight:600;white-space:nowrap}.chg .val{color:var(--chg)}.chg td:first-child{box-shadow:inset 3px 0 var(--chg)}
+.opts{font-size:12px;color:var(--mut)}.opts .cur{color:var(--fg);font-weight:600;text-decoration:underline}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:10px;margin-right:4px;white-space:nowrap}.t-hid{background:var(--hidbg);color:var(--hid)}.t-chg{background:var(--chgbg);color:var(--chg)}
+.loc{font:12px ui-monospace,monospace;color:var(--mut);white-space:nowrap}.na{color:var(--mut);font-style:italic;font-weight:400}
+</style></head><body>
+<header><h1>BIOS Inspector</h1><div class="meta" id="meta"></div><div class="stats" id="stats"></div></header>
+<div class="bar">
+<input type="search" id="q" placeholder="Search / Cerca…">
+<select id="mod"><option value="">All modules / Tutti i moduli</option></select>
+<label><input type="checkbox" id="fchg"> Changed / Modificate</label>
+<label><input type="checkbox" id="fhid"> Conditional / Condizionali</label>
+<label><input type="checkbox" id="fval" checked> With value / Con valore</label>
+<label><input type="checkbox" id="foth" checked> This CPU only / Solo questa CPU</label>
+<span class="count" id="count"></span></div>
+<main><table><thead><tr><th>Option</th><th>Current</th><th>Default</th><th>Choices</th><th>Variable @ offset</th></tr></thead><tbody id="tb"></tbody></table></main>
+<script>
+const D=/*__DATA__*/null;
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const m=D.meta;$('meta').textContent=`${m.dmi.board_vendor} ${m.dmi.board_name} · BIOS ${m.dmi.bios_vendor} ${m.dmi.bios_version} (${m.dmi.bios_date}) · ${m.cpu} · ${m.generated}`;
+const label=(r,v)=>{if(v==null)return null;const o=r.opts.find(o=>o[1]===v);return o?o[0]:(r.kind==='Numeric'?String(v)+(v>9?` (0x${v.toString(16).toUpperCase()})`:''):`?? ${v}`)};
+D.rows.forEach(r=>{r.hidden=r.conds.length>0;r.txt=(r.name+' '+r.help+' '+r.form+' '+r.var+' '+(label(r,r.value)||'')).toLowerCase()});
+const withVal=D.rows.filter(r=>r.value!=null);
+$('stats').innerHTML=[[D.rows.length,'options'],[withVal.length,'with value'],[withVal.filter(r=>r.changed).length,'changed'],[withVal.filter(r=>r.hidden).length,'conditional'],[new Set(D.rows.map(r=>r.module)).size,'modules']].map(([n,t])=>`<div class="stat"><b>${n.toLocaleString()}</b><span>${t}</span></div>`).join('');
+[...new Set(D.rows.map(r=>r.module))].sort().forEach(x=>$('mod').insertAdjacentHTML('beforeend',`<option>${esc(x)}</option>`));
+function render(){const q=$('q').value.toLowerCase().trim(),md=$('mod').value,fc=$('fchg').checked,fh=$('fhid').checked,fv=$('fval').checked,fo=$('foth').checked;
+const rs=D.rows.filter(r=>(!md||r.module===md)&&(!fc||r.changed)&&(!fh||r.hidden)&&(!fv||r.value!=null)&&(!fo||!r.other)&&(!q||r.txt.includes(q)));
+let h='',g='';for(const r of rs.slice(0,4000)){const k=r.module+' › '+r.form;if(k!==g){g=k;h+=`<tr class="grp"><td colspan="5">${esc(k)}</td></tr>`}
+const cur=label(r,r.value),def=label(r,r.default);
+const opts=r.kind==='Numeric'?`${r.min??'?'}–${r.max??'?'}`:r.opts.map(o=>`<span class="${o[1]===r.value?'cur':''}">${esc(o[0])}</span>`).join(' · ');
+h+=`<tr class="${r.changed?'chg':''}"><td><div class="name">${r.hidden?'<span class="tag t-hid">'+esc(r.conds.join('/'))+'</span>':''}${esc(r.name)}</div><div class="help">${esc(r.help==='No help string'?'':r.help)}</div></td>
+<td class="val">${cur==null?'<span class="na">n/a</span>':esc(cur)}${r.changed?' <span class="tag t-chg">≠ default</span>':''}</td><td>${esc(def??'—')}</td><td class="opts">${opts}</td><td class="loc">${esc(r.var??'?')} @0x${r.off.toString(16).toUpperCase()}${r.size>1?' ['+r.size+'B]':''}</td></tr>`}
+$('tb').innerHTML=h;$('count').textContent=`${rs.length.toLocaleString()}${rs.length>4000?' (4000 shown)':''}`}
+['q','mod','fchg','fhid','fval','foth'].forEach(i=>$(i).addEventListener('input',render));render();
+</script></body></html>

@@ -1,7 +1,7 @@
 """Parser dell'output di IFRExtractor: opzioni (variabile/offset/valori) e struttura dei menu."""
 import glob, os, re
 
-from .paths import IFR_DIR
+from paths import IFR_DIR
 
 RX_VARSTORE = re.compile(r'VarStore(?:Efi)? Guid: ([0-9A-F-]+), VarStoreId: (0x[0-9A-F]+),.*?Name: "([^"]*)"')
 RX_FORM = re.compile(r'^\s*Form FormId: (0x[0-9A-F]+), Title: "([^"]*)"')

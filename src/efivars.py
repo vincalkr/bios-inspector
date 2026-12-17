@@ -1,7 +1,7 @@
 """Lettura delle variabili EFI correnti."""
 import glob, os
 
-from .paths import EFIVARS_DIR
+from paths import EFIVARS_DIR
 
 
 def load_vars(efidir=EFIVARS_DIR):

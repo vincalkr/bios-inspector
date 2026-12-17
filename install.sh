@@ -1,18 +1,16 @@
 #!/bin/sh
-# Adds BIOS Inspector to the application menu (current user only).
-# Aggiunge BIOS Inspector al menu applicazioni (solo utente corrente).
+# Adds BIOS Inspector to the application menu (current user only), with its icon.
+# Aggiunge BIOS Inspector al menu applicazioni (solo utente corrente), con l'icona.
+#   ./install.sh                         -> uses the sources in this folder / usa i sorgenti
+#   ./install.sh BIOS-Inspector-*.AppImage -> uses the AppImage / usa l'AppImage
 DIR="$(cd "$(dirname "$0")" && pwd)"
-mkdir -p "$HOME/.local/share/applications"
-cat > "$HOME/.local/share/applications/io.github.vincalkr.BiosInspector.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=BIOS Inspector
-Comment=Every UEFI BIOS setup option, hidden ones included
-Comment[it]=Tutte le opzioni del setup BIOS UEFI, anche nascoste
-Exec="$DIR/bios-inspector"
-Icon=computer-symbolic
-Terminal=false
-Categories=System;Utility;
-StartupWMClass=io.github.vincalkr.BiosInspector
-EOF
+APP_ID=io.github.vincalkr.BiosInspector
+if [ -n "$1" ]; then EXEC="$(readlink -f "$1")"; chmod +x "$EXEC"; else EXEC="$DIR/bios-inspector"; fi
+APPS="$HOME/.local/share/applications"
+ICONS="$HOME/.local/share/icons/hicolor"
+mkdir -p "$APPS" "$ICONS/scalable/apps"
+cp "$DIR/assets/bios-inspector.svg" "$ICONS/scalable/apps/$APP_ID.svg"
+for s in 48 128 256 512; do mkdir -p "$ICONS/${s}x${s}/apps"; cp "$DIR/assets/bios-inspector-$s.png" "$ICONS/${s}x${s}/apps/$APP_ID.png"; done
+sed "s|^Exec=.*|Exec=\"$EXEC\"|" "$DIR/packaging/$APP_ID.desktop" > "$APPS/$APP_ID.desktop"
+command -v update-desktop-database >/dev/null && update-desktop-database -q "$APPS" || true
 echo "Installed: search for 'BIOS Inspector' in your applications."

@@ -2,8 +2,8 @@
 con il valore attuale accanto a ogni opzione e il pannello di aiuto a destra."""
 from gi.repository import Gtk, GLib, Pango
 
-from ..model import label
-from ..i18n import _
+from model import label
+from i18n import _
 
 ORPHANS = ('__orphans__', 0)   # pagina virtuale "Altri menu"
 

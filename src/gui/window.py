@@ -3,13 +3,13 @@ import os, threading
 
 from gi.repository import Adw, Gio, GLib, Gtk
 
-from ..system import read_dmi
-from .. import firmware, i18n, ifr, model, report, snapshot, util, vendors
-from ..paths import WORK_DIR
+from system import read_dmi
+import firmware, i18n, ifr, model, report, snapshot, util, vendors
+from paths import WORK_DIR
 from .bios_view import BiosView
 from .options_view import OptionsView
 from .snapshots_view import SnapshotsView
-from ..i18n import _
+from i18n import _
 
 
 class Window(Adw.ApplicationWindow):
@@ -179,7 +179,7 @@ class Window(Adw.ApplicationWindow):
     def on_download(self):
         vi = self.meta.get('vendor') if self.meta else None
         if not vi:
-            from ..system import read_dmi
+            from system import read_dmi
             vi = vendors.vendor_info(read_dmi())
         if not vendors.can_download(vi):
             Gtk.UriLauncher(uri=vi['support_url']).launch(self, None, None)
@@ -236,13 +236,15 @@ class Window(Adw.ApplicationWindow):
 
     def _restart(self):
         import sys
-        from ..paths import PROJECT_DIR
-        os.execv('/bin/sh', ['/bin/sh', os.path.join(PROJECT_DIR, 'bios-inspector')])
+        from paths import FROZEN
+        exe = os.environ.get('APPIMAGE') or sys.executable
+        args = [exe] if (FROZEN or os.environ.get('APPIMAGE')) else [sys.executable, sys.argv[0]]
+        os.execv(exe, args)
 
     def on_about(self):
-        from .. import __version__
-        from .. import __author__, __url__, __version__
-        Adw.AboutDialog(application_name='BIOS Inspector', application_icon='computer-symbolic', version=__version__,
+        from version import __version__
+        from version import __author__, __url__, __version__
+        Adw.AboutDialog(application_name='BIOS Inspector', application_icon='io.github.vincalkr.BiosInspector', version=__version__,
                         developer_name=__author__, developers=[f'{__author__} https://github.com/vincalkr'],
                         website=__url__, issue_url=__url__ + '/issues', license_type=Gtk.License.MIT_X11,
                         copyright=f'© 2026 {__author__}',

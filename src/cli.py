@@ -14,9 +14,9 @@ Istantanee della configurazione (per confronti dopo un reset del BIOS):
 """
 import argparse, os
 
-from . import firmware, ifr, model, report, snapshot, vendors
-from .paths import EFIVARS_DIR, IFR_DIR, PROJECT_DIR, WORK_DIR
-from .system import read_dmi, cpu_info, cpu_variant
+import firmware, ifr, model, report, snapshot, vendors
+from paths import EFIVARS_DIR, IFR_DIR, PROJECT_DIR, WORK_DIR
+from system import read_dmi, cpu_info, cpu_variant
 
 
 def main():

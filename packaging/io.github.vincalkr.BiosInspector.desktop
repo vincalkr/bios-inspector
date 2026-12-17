@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=BIOS Inspector
+Comment=Every UEFI BIOS setup option, hidden ones included
+Comment[it]=Tutte le opzioni del setup BIOS UEFI, anche nascoste
+Exec=bios-inspector
+Icon=io.github.vincalkr.BiosInspector
+Terminal=false
+Categories=System;Utility;
+Keywords=BIOS;UEFI;firmware;setup;
+StartupWMClass=io.github.vincalkr.BiosInspector

@@ -1,9 +1,9 @@
 """Estrazione del firmware: dal file del produttore ai menu IFR decodificati."""
 import glob, os, re, shutil, subprocess, zipfile
 
-from .paths import IFR_DIR, TOOLS_DIR, WORK_DIR
-from .i18n import _
-from .util import fetch, log
+from paths import BUNDLED_TOOLS_DIR, IFR_DIR, TOOLS_DIR, WORK_DIR
+from i18n import _
+from util import fetch, log
 
 TOOLS = {
     'uefiextract': 'https://github.com/LongSoft/UEFITool/releases/download/A78/UEFIExtract_NE_A78_x64_linux.zip',
@@ -12,6 +12,8 @@ TOOLS = {
 
 
 def ensure_tools():
+    if all(os.path.exists(os.path.join(BUNDLED_TOOLS_DIR, n)) for n in TOOLS):   # binario: strumenti inclusi
+        return {n: os.path.join(BUNDLED_TOOLS_DIR, n) for n in TOOLS}
     tdir = TOOLS_DIR; os.makedirs(tdir, exist_ok=True)
     for name, url in TOOLS.items():
         exe = os.path.join(tdir, name)
@@ -38,7 +40,7 @@ def unpack(path, out, depth=0):
     else:
         return
     if depth < 3:
-        for root, _, fs in os.walk(out):
+        for root, _dirs, fs in os.walk(out):
             for f in fs:
                 p = os.path.join(root, f)
                 if f.lower().endswith(ARCHIVE_EXT):
@@ -72,7 +74,7 @@ def find_rom(path):
     if os.path.isfile(path):
         out = os.path.join(WORK_DIR, 'unpacked'); shutil.rmtree(out, ignore_errors=True)
         unpack(path, out); path = out
-    cands = [os.path.join(r, f) for r, _, fs in os.walk(path) for f in fs]
+    cands = [os.path.join(r, f) for r, _dirs, fs in os.walk(path) for f in fs]
     scored = sorted(((fw_score(c), c) for c in cands), reverse=True)
     if not scored or scored[0][0] == 0:
         raise RuntimeError(_('Nessuna immagine firmware UEFI trovata nel file. Se è un aggiornamento cifrato '
@@ -105,7 +107,7 @@ def extract(bios, ifr_dir=IFR_DIR):
     if not os.path.isdir(dump): raise RuntimeError(_('UEFIExtract non ha prodotto output'))
     shutil.rmtree(ifr_dir, ignore_errors=True); os.makedirs(ifr_dir)
     mods = set()
-    for root, _, fs in os.walk(dump):
+    for root, _dirs, fs in os.walk(dump):
         sec = os.path.basename(root)
         if 'body.bin' not in fs or not ('PE32 image section' in sec or 'TE image section' in sec): continue
         body = os.path.join(root, 'body.bin'); fdir = os.path.dirname(root)

@@ -1,8 +1,6 @@
 #!/bin/sh
-# Avvio di BIOS Inspector.
+# Avvio di BIOS Inspector dai sorgenti.
 #   ./bios-inspector            apre l'app desktop
 #   ./bios-inspector --cli ...  riga di comando (es. --cli --info, --cli --compare)
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-export PYTHONPATH="$DIR/src${PYTHONPATH:+:$PYTHONPATH}"
-if [ "$1" = "--cli" ]; then shift; exec python3 -m bios_inspector "$@"; fi
-exec python3 -m bios_inspector.gui "$@"
+exec python3 "$DIR/src/main.py" "$@"

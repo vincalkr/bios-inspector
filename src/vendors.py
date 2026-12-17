@@ -1,9 +1,9 @@
 """Produttori: riconoscimento da DMI, download diretto (dove possibile) o pagina di supporto."""
 import os, re, urllib.parse
 
-from .paths import WORK_DIR
-from .i18n import _
-from .util import fetch
+from paths import WORK_DIR
+from i18n import _
+from util import fetch
 
 # chiave, nomi riconosciuti nel DMI, dominio del sito di supporto
 VENDORS = [

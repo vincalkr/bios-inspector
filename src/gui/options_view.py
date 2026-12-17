@@ -1,8 +1,8 @@
 """Vista "Elenco": tutte le opzioni in tabella, con ricerca, filtri e dettaglio."""
 from gi.repository import Adw, Gtk, Gio, GObject, Pango
 
-from ..model import label
-from ..i18n import _
+from model import label
+from i18n import _
 
 
 class Row(GObject.Object):

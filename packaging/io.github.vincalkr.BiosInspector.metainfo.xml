@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.vincalkr.BiosInspector</id>
+  <name>BIOS Inspector</name>
+  <summary>Every UEFI BIOS setup option, hidden ones included</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.vincalkr"><name>Vincenzo Calendini</name></developer>
+  <url type="homepage">https://github.com/vincalkr/bios-inspector</url>
+  <launchable type="desktop-id">io.github.vincalkr.BiosInspector.desktop</launchable>
+  <description>
+    <p>Reads every UEFI BIOS setup option from the firmware, shows current values in a BIOS-like navigator and saves configuration snapshots to compare after a BIOS reset. Read-only.</p>
+  </description>
+  <releases><release version="@VERSION@" date="2026-12-17"/></releases>
+</component>

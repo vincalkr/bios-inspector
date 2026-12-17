@@ -1,12 +1,12 @@
 """Unisce menu IFR e variabili EFI nel modello dati usato da GUI, CLI e report."""
 import datetime, os
 
-from .efivars import load_vars
-from .ifr import parse_ifr, pick_ifr_files
-from .menu import build_menu
-from .paths import EFIVARS_DIR, IFR_DIR
-from .system import cpu_info, cpu_variant, read_dmi, variant_tags
-from .vendors import vendor_info
+from efivars import load_vars
+from ifr import parse_ifr, pick_ifr_files
+from menu import build_menu
+from paths import EFIVARS_DIR, IFR_DIR
+from system import cpu_info, cpu_variant, read_dmi, variant_tags
+from vendors import vendor_info
 
 
 def collect(ifr_dir=IFR_DIR, efivars=EFIVARS_DIR):

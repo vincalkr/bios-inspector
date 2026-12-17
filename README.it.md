@@ -1,3 +1,5 @@
+<img src="assets/bios-inspector-128.png" align="right" width="96" alt="">
+
 # BIOS Inspector
 
 [English](README.md) · **Italiano**
@@ -53,6 +55,8 @@ Quando IFRExtractor produce più combinazioni form package × string package, l'
 ## Requisiti
 
 - Linux avviato in modalità **UEFI** (deve esistere `/sys/firmware/efi`)
+All'AppImage basta una distribuzione Linux x86-64 abbastanza recente. Per l'avvio dai sorgenti servono:
+
 - Python ≥ 3.10
 - Interfaccia grafica: GTK ≥ 4.10, libadwaita ≥ 1.5 e PyGObject. Sui desktop GNOME recenti sono già installati. Su Debian/Ubuntu puoi installarli con:
   ```bash
@@ -62,15 +66,27 @@ Quando IFRExtractor produce più combinazioni form package × string package, l'
 
 Non serve `sudo`: le variabili del setup sono leggibili da un utente normale.
 
-Al primo utilizzo l'app scarica [UEFIExtract](https://github.com/LongSoft/UEFITool) e [IFRExtractor-RS](https://github.com/LongSoft/IFRExtractor-RS) in `data/tools/`.
+Con l'avvio dai sorgenti, al primo utilizzo l'app scarica [UEFIExtract](https://github.com/LongSoft/UEFITool) e [IFRExtractor-RS](https://github.com/LongSoft/IFRExtractor-RS) in `data/tools/`.
 
-## Per iniziare
+## Download (senza installazione)
+
+Scarica **`BIOS-Inspector-<versione>-x86_64.AppImage`** dalla pagina [Releases](https://github.com/vincalkr/bios-inspector/releases). È un unico file eseguibile che contiene tutto il necessario: Python, GTK 4, libadwaita, UEFIExtract, IFRExtractor e l'icona.
+
+```bash
+chmod +x BIOS-Inspector-*-x86_64.AppImage
+./BIOS-Inspector-*-x86_64.AppImage              # app
+./BIOS-Inspector-*-x86_64.AppImage --cli --info # riga di comando
+```
+
+Puoi anche avviarlo con un doppio clic dal file manager. Per aggiungerlo al menu applicazioni con la sua icona, lancia `./install.sh BIOS-Inspector-*-x86_64.AppImage` da una copia del repository. L'AppImage salva i dati in `~/.local/share/bios-inspector`.
+
+## Avvio dai sorgenti
 
 ```bash
 git clone https://github.com/vincalkr/bios-inspector.git
 cd bios-inspector
 ./bios-inspector          # apre l'app
-./install.sh              # facoltativo: aggiunge l'app al menu applicazioni
+./install.sh              # facoltativo: aggiunge l'app al menu applicazioni con l'icona
 ```
 
 Al primo avvio devi dare all'app il BIOS installato sulla tua macchina. Usa uno dei pulsanti **Importa BIOS…**, **Scarica dal produttore…** o **Leggi dalla flash…**.
@@ -125,11 +141,14 @@ Esempio di output dopo un reset del BIOS:
 
 ```
 bios-inspector/
-├── bios-inspector          avvio (interfaccia grafica, o riga di comando con --cli)
-├── install.sh              aggiunge l'app al menu applicazioni
+├── bios-inspector          avvio dai sorgenti (interfaccia grafica, o riga di comando con --cli)
+├── install.sh              aggiunge l'app (sorgenti o AppImage) al menu applicazioni
 ├── pyproject.toml
+├── assets/                 icona dell'app (SVG + PNG)
 ├── docs/                   screenshot
-├── src/bios_inspector/
+├── packaging/              build dell'AppImage: build.sh, spec PyInstaller, .desktop, metainfo
+├── src/
+│   ├── main.py             punto di avvio (interfaccia grafica, o riga di comando con --cli)
 │   ├── firmware.py         scompattazione, individuazione dell'immagine firmware, UEFIExtract/IFRExtractor, flashrom
 │   ├── ifr.py              parser IFR: opzioni e struttura dei menu
 │   ├── menu.py             albero dei menu: schede, pagine, collegamenti, percorsi, "mostra nel BIOS"
@@ -140,16 +159,26 @@ bios-inspector/
 │   ├── vendors.py          riconoscimento del produttore, download, pagine di supporto
 │   ├── report.py           export HTML
 │   ├── cli.py              riga di comando
+│   ├── version.py          versione e autore
 │   ├── i18n.py, locales/   traduzioni
+│   ├── templates/, icons/  modello del report HTML, icona dell'app
 │   └── gui/                app GTK 4 / libadwaita (finestra, Vista BIOS, elenco, istantanee)
 └── data/                   locale, non versionata: ifr/, tools/, work/, snapshots/, settings.json
 ```
 
-Se installi l'app con `pip install .`, i dati vanno in `~/.local/share/bios-inspector`. Puoi cambiare la posizione con `BIOS_INSPECTOR_DATA`.
+Con l'AppImage o con `pip install .`, i dati vanno in `~/.local/share/bios-inspector`. Puoi cambiare la posizione con `BIOS_INSPECTOR_DATA`.
+
+## Creare l'AppImage
+
+```bash
+packaging/build.sh        # → dist/BIOS-Inspector-<versione>-x86_64.AppImage
+```
+
+Lo script usa GTK 4, libadwaita e PyGObject installati sulla macchina di build e li copia nel pacchetto. Scarica PyInstaller, appimagetool, UEFIExtract e IFRExtractor in `build/` e non installa niente nel sistema. L'AppImage funziona sulle distribuzioni con glibc uguale o più recente di quella della macchina di build.
 
 ## Traduzioni
 
-I testi dell'interfaccia sono scritti in italiano nel codice e passano da `_()`. Per aggiungere una lingua, copia `src/bios_inspector/locales/en.json` in `<codice>.json` (per esempio `de.json`) e traduci i valori. La lingua compare da sola nel menu *Lingua*. Puoi forzare una lingua con `BIOS_INSPECTOR_LANG=en`.
+I testi dell'interfaccia sono scritti in italiano nel codice e passano da `_()`. Per aggiungere una lingua, copia `src/locales/en.json` in `<codice>.json` (per esempio `de.json`) e traduci i valori. La lingua compare da sola nel menu *Lingua*. Puoi forzare una lingua con `BIOS_INSPECTOR_LANG=en`.
 
 ## Limiti e sicurezza
 
@@ -164,4 +193,4 @@ I testi dell'interfaccia sono scritti in italiano nel codice e passano da `_()`.
 
 ## Licenza
 
-[MIT](LICENSE). UEFIExtract e IFRExtractor-RS sono strumenti di terze parti con licenze proprie: vengono scaricati al momento dell'uso e non sono ridistribuiti. BIOS Inspector non è affiliato a MSI, AMI, AMD né ad altri produttori.
+[MIT](LICENSE). UEFIExtract e IFRExtractor-RS (© Nikolaj Schlej, LongSoft) sono strumenti di terze parti con licenze BSD proprie. La versione dai sorgenti li scarica al momento dell'uso, mentre l'AppImage li include insieme ai file di licenza. BIOS Inspector non è affiliato a MSI, AMI, AMD né ad altri produttori.

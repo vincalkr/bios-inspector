@@ -19,7 +19,7 @@ def cpu_info():
     info = dict(name='?', vendor='', family=None, model=None)
     try:
         for line in open('/proc/cpuinfo'):
-            k, _, v = line.partition(':'); k, v = k.strip(), v.strip()
+            k, _sep, v = line.partition(':'); k, v = k.strip(), v.strip()
             if k == 'model name': info['name'] = v
             elif k == 'vendor_id': info['vendor'] = v
             elif k == 'cpu family': info['family'] = int(v)

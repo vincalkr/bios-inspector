@@ -23,13 +23,13 @@ Homepage = "https://github.com/vincalkr/bios-inspector"
 Issues = "https://github.com/vincalkr/bios-inspector/issues"
 
 [project.scripts]
-bios-inspector-cli = "bios_inspector.cli:main"
+bios-inspector = "main:main"
 
-[project.gui-scripts]
-bios-inspector = "bios_inspector.gui.app:main"
-
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["main", "cli", "efivars", "firmware", "i18n", "ifr", "menu", "model", "paths",
+              "report", "snapshot", "system", "util", "vendors", "version"]
+packages = ["gui"]
 
 [tool.setuptools.package-data]
-bios_inspector = ["templates/*.html", "locales/*.json", "gui/*.css"]
+gui = ["style.css"]

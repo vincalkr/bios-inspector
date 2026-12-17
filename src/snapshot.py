@@ -11,9 +11,9 @@ Il confronto abbina le opzioni per variabile+offset+nome; se la versione BIOS è
 """
 import base64, datetime, glob, json, os, re
 
-from .efivars import load_vars
-from .model import label
-from .paths import DATA_DIR, EFIVARS_DIR
+from efivars import load_vars
+from model import label
+from paths import DATA_DIR, EFIVARS_DIR
 
 SNAP_DIR = os.path.join(DATA_DIR, 'snapshots')
 

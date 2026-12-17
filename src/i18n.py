@@ -9,7 +9,7 @@ Lingua scelta, in ordine: variabile BIOS_INSPECTOR_LANG, impostazione salvata
 """
 import glob, json, locale, os
 
-from .paths import DATA_DIR
+from paths import DATA_DIR
 
 LOCALES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'locales')
 SETTINGS = os.path.join(DATA_DIR, 'settings.json')

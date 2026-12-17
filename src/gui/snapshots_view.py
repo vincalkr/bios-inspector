@@ -1,8 +1,8 @@
 """Vista "Istantanee": salva la configurazione attuale e confronta (es. prima/dopo un reset del BIOS)."""
 from gi.repository import Gtk, Gio, Adw, Pango
 
-from .. import snapshot
-from ..i18n import _
+import snapshot
+from i18n import _
 
 CURRENT = '__current__'
 
